@@ -125,3 +125,5 @@ a.brand{display:block;color:inherit;text-decoration:none}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;visibility:hidden;transition:.2s;z-index:20}
 .toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
 @media(max-width:600px){.qgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.qf,.qb{padding:12px;min-height:156px;gap:8px}.qf b,.qb .w b{font-size:15px}.qb p{font-size:13px}.qcard .m{width:28px;height:28px;font-size:15px}.qb .w{gap:8px}.fact{flex-direction:column;gap:4px;padding:12px 14px}.pn a b{font-size:15px}}
+/* 휴대폰에서 제목이 글자 중간에서 줄바꿈되지 않게 */
+.brand,.stage .ttl,.sec,.card .t,.krband h2,.grp{word-break:keep-all}

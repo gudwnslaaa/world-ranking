@@ -36,7 +36,7 @@
   const today = $("today");
   const day = Math.floor((Date.now() + 9 * 3600e3) / 86400e3);
   if (today) {
-    const order = today.dataset.order.split(","), id = order[(day * 8) % order.length], box = $("todayBox");
+    const order = today.dataset.order.split(","), id = order[(day * Number(today.dataset.step || 8)) % order.length], box = $("todayBox");
     if (box.dataset.id !== id) {
       const tpl = today.querySelector(`template[data-id="${id}"]`);
       if (tpl) { box.replaceChildren(tpl.content.cloneNode(true)); box.dataset.id = id; }

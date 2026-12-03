@@ -25,7 +25,7 @@
 `config.js` 의 `SITE.origin` 을 새 주소로 바꾸고, `wrangler.jsonc` 에 routes 추가.
 
 ## 오늘의 순위
-한국 날짜 기준 하루마다 21개 중 하나가 정해집니다(같은 날엔 누구에게나 같은 순위). 21일이면 한 바퀴를 돕니다.
+한국 날짜 기준 하루마다 21개 중 하나가 정해집니다(같은 날엔 누구에게나 같은 순위). 순위 개수만큼의 날(지금 30일)이면 모든 순위가 한 번씩 나옵니다.
 
 ## 방문 통계
 Cloudflare 대시보드 → Web Analytics → world-ranking.gudwnslaaa.workers.dev

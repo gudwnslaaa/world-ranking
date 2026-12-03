@@ -38,7 +38,10 @@ const groupOf = id => G.find(([, ids]) => ids.includes(id));
 
 // 오늘의 순위: 한국 날짜 기준 하루 번호 → 순위 (app.js 와 같은 계산)
 const dayNo = t => Math.floor((t + 9 * 3600e3) / 86400e3);
-const todayIdx = d => (d * 8) % ORDER.length;
+// 순위 개수와 서로소인 걸음 수를 써야 모든 순위를 한 번씩 돎 (21개→8, 30개→7)
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+const STEP = [8, 7, 11, 13, 17, 19, 23, 29, 31].find(s => gcd(s, ORDER.length) === 1);
+const todayIdx = d => (d * STEP) % ORDER.length;
 
 // ── 공통 조각 ──
 function head({ title, desc, path, og = "home", noindex = false, ld = [] }) {
@@ -164,7 +167,7 @@ for (const r of R) {
 const now = Date.now(), d0 = dayNo(now), todayId = ORDER[todayIdx(d0)];
 const todayInner = r => `<h2 class="ttl">${esc(r.title)}</h2><p class="q">${esc(r.q)}</p>${podium(r, "t-")}<p class="more-wrap"><a class="more" href="/${r.id}/">이 순위 전체 보기</a></p>`;
 const kst = new Date(now + 9 * 3600e3);
-const today = `<section class="stage today" id="today" data-order="${ORDER.join(",")}">
+const today = `<section class="stage today" id="today" data-order="${ORDER.join(",")}" data-step="${STEP}">
   <p class="kick"><span>오늘의 순위</span><time id="todayDate">${kst.getUTCMonth() + 1}월 ${kst.getUTCDate()}일</time></p>
   <div id="todayBox" data-id="${todayId}">${todayInner(byId[todayId])}</div>
   ${ORDER.map(id => `<template data-id="${id}">${todayInner(byId[id])}</template>`).join("")}
@@ -180,7 +183,7 @@ const krChips = ORDER.map(id => {
 const krband = `<section class="krband" aria-labelledby="krh"><h2 id="krh">한국은 몇 위?</h2><div class="krchips">${krChips.join("")}</div></section>`;
 
 // 3) 알고 계셨어요? (순위 설명 note 에서 따로 읽어도 뜻이 통하는 문장만)
-const SKIP = /^(반대로|이 |이웃 |다음 |다른 조사|같은 |기준이 다른|실제 싸움|그래도|관광 수입만|병력·|백상아리|2위와의|아시아에선)/;
+const SKIP = /^(반대로|이 |이웃 |다음 |다른 조사|같은 |기준이 다른|실제 싸움|그래도|관광 수입만|병력·|백상아리|2위와의|아시아에선|1등 기준에|세는 방법|아마존 쪽|다만 |모기가 직접)/;
 const facts = ORDER.flatMap(id => strip(byId[id].note).split(/(?<=[.])\s+/).map(s => s.trim())
   .filter(s => s.length >= 18 && !SKIP.test(s)).map(s => ({ id, tab: byId[id].tab, t: s })));
 const f0 = facts[d0 % facts.length];
