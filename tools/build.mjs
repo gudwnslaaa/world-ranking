@@ -3,7 +3,7 @@
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { SITE, SEO, R, KR, G } from "../data.js";
+import { SITE, SEO, R, KR, G, WHY } from "../data.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -76,7 +76,7 @@ function chips(cur) {
 
 function cards(except) {
   return `<div class="grid">` + R.filter(x => x.id !== except).map(x =>
-    `<a class="card" href="/${x.id}/"><div class="t">${esc(x.title)}</div><div class="w"><span class="m">1</span><b>${esc(x.items[0][0])}</b></div></a>`).join("") + `</div>`;
+    `<a class="card" href="/${x.id}/"><div class="t">${esc(x.title)}</div><div class="w"><span class="m">1</span><b>${esc(x.items[0][0])}</b></div>${WHY[x.id] ? `<div class="tip">${esc(WHY[x.id][0])}</div>` : ""}</a>`).join("") + `</div>`;
 }
 
 const footer = `<footer>순위는 발표 기관의 기준에 따라 달라질 수 있어요. 각 순위 아래에 출처와 기준일을 적어 두었습니다. 파란색 줄은 대한민국입니다.<br>문의: <a href="mailto:${SITE.email}">${SITE.email}</a></footer>
@@ -90,7 +90,9 @@ function stage(r) {
   const top = r.items.slice(0, 3), order = [1, 0, 2], cls = ["p1", "p2", "p3"], w = widths(r);
   const pod = order.map(i => {
     const it = top[i]; if (!it) return "<div></div>";
-    return `<div class="spot ${cls[i]} ${isKr(it[0]) ? "kr" : ""}"><div class="who"><b>${esc(it[0])}</b>${it[1] ? `<span>${esc(it[1])}</span>` : ""}${valTxt(r, it) ? `<span class="v">${esc(valTxt(r, it))}</span>` : ""}</div><div class="block" aria-label="${esc(rankOf(it, i))}위">${esc(rankOf(it, i))}</div></div>`;
+    const wt = WHY[r.id] && WHY[r.id][i], rk = rankOf(it, i);
+    const tip = wt ? `<button class="why" type="button" aria-expanded="false" aria-controls="tip${i}">왜 ${esc(rk)}위일까?</button><div class="tip" id="tip${i}" role="tooltip">${esc(wt)}</div>` : "";
+    return `<div class="spot ${cls[i]} ${isKr(it[0]) ? "kr" : ""}"><div class="who"><b>${esc(it[0])}</b>${it[1] ? `<span>${esc(it[1])}</span>` : ""}${valTxt(r, it) ? `<span class="v">${esc(valTxt(r, it))}</span>` : ""}${tip}</div><div class="block" aria-label="${esc(rankOf(it, i))}위">${esc(rankOf(it, i))}</div></div>`;
   }).join("");
   const rest = r.items.slice(3).map((it, j) => {
     const i = j + 3, p = w ? w(it[2]) : null;

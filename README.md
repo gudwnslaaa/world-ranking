@@ -6,10 +6,10 @@
 - 배포: Cloudflare Workers 정적 자산(스크립트 없음). GitHub main에 푸시하면 Workers Builds가 `npm run build` → `npx wrangler deploy` 로 자동 배포 (대시보드 world-ranking → 설정 → 빌드에서 연결됨, 수동: `npm run deploy`)
 
 ## 구조
-- `data.js` — **순위 데이터·페이지 제목·사이트 설정 (숫자는 여기만 고치면 됨)**
+- `data.js` — **순위 데이터·"왜 N위일까?" 설명(WHY)·페이지 제목·사이트 설정 (숫자·문구는 여기만 고치면 됨)**
 - `tools/build.mjs` — data.js로 아래 파일을 만듦 (직접 고치지 말 것)
   - `index.html` 첫 화면(목차), `<순위id>/index.html` 순위별 페이지 21개, `404.html`, `sitemap.xml`, `robots.txt`
-- `site.css` 공용 스타일, `app.js` 버튼 동작(아무 순위나 보기, 옛 주소 `/#rich` → `/rich/` 이동)
+- `site.css` 공용 스타일, `app.js` 버튼 동작(아무 순위나 보기, "왜 N위일까?" 말풍선 열기, 옛 주소 `/#rich` → `/rich/` 이동)
 
 ## 숫자 고치기
 1. `data.js` 에서 값 수정 (GitHub 웹에서 연필 아이콘으로 고쳐도 됨)
