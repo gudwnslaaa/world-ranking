@@ -3,7 +3,7 @@
 세계 부자, 행복한 나라, 여권 파워 등 순위 21가지를 시상대 모양으로 보여 주는 정적 사이트.
 
 - 주소: https://world-ranking.gudwnslaaa.workers.dev
-- 배포: Cloudflare Workers 정적 자산(스크립트 없음). main에 푸시하면 Workers Builds가 `npm run build` 후 자동 배포 (수동: `npm run deploy`)
+- 배포: Cloudflare Workers 정적 자산(스크립트 없음). GitHub main에 푸시하면 Workers Builds가 `npm run build` → `npx wrangler deploy` 로 자동 배포 (대시보드 world-ranking → 설정 → 빌드에서 연결됨, 수동: `npm run deploy`)
 
 ## 구조
 - `data.js` — **순위 데이터·페이지 제목·사이트 설정 (숫자는 여기만 고치면 됨)**
