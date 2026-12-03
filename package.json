@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "build": "node tools/build.mjs",
-    "deploy": "node tools/build.mjs && npx wrangler deploy"
+    "deploy": "node tools/build.mjs && npx wrangler deploy",
+    "translate": "node tools/translate.mjs"
   },
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2"
