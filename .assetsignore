@@ -4,6 +4,7 @@
 wrangler.jsonc
 package.json
 package-lock.json
+config.js
 data.js
 tools
 README.md

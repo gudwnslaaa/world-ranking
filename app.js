@@ -1,7 +1,9 @@
 // 세상의 모든 순위 — 화면 동작 (순위 내용은 data.js → npm run build 로 만든 HTML에 이미 들어 있음)
 (() => {
-  const chips = document.getElementById("chips");
+  const $ = id => document.getElementById(id);
+  const chips = $("chips");
   const ids = [...chips.querySelectorAll("a[data-id]")].map(a => a.dataset.id);
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
 
   // 예전 주소(/#rich)로 들어오면 새 주소(/rich/)로 옮김
   const h = decodeURIComponent(location.hash.slice(1));
@@ -11,17 +13,81 @@
   const cur = chips.querySelector("a[aria-current=page]");
   if (cur) chips.scrollLeft = cur.offsetLeft - (chips.clientWidth - cur.offsetWidth) / 2;
 
+  // 아무 순위나 보기
+  $("rand").addEventListener("click", () => {
+    const pool = ids.filter(id => id !== (cur && cur.dataset.id));
+    location.href = "/" + pool[Math.floor(Math.random() * pool.length)] + "/";
+  });
+
+  // 안내 문구 잠깐 띄우기
+  let tt;
+  const toast = msg => { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2200); };
+
   // '왜 N위일까?' 버튼: 누르면 말풍선 열기/닫기 (휴대폰용, PC는 마우스만 올려도 보임)
-  const stage = document.getElementById("stage");
-  if (stage) for (const wb of stage.querySelectorAll(".why")) wb.addEventListener("click", () => {
-    const sp = wb.closest(".spot"), on = !sp.classList.contains("open");
-    for (const o of stage.querySelectorAll(".spot.open")) { o.classList.remove("open"); o.querySelector(".why").setAttribute("aria-expanded", "false"); }
+  document.addEventListener("click", e => {
+    const wb = e.target.closest(".why");
+    if (!wb) return;
+    const box = wb.closest(".podium"), sp = wb.closest(".spot"), on = !sp.classList.contains("open");
+    for (const o of box.querySelectorAll(".spot.open")) { o.classList.remove("open"); o.querySelector(".why").setAttribute("aria-expanded", "false"); }
     if (on) { sp.classList.add("open"); wb.setAttribute("aria-expanded", "true"); }
   });
 
-  // 아무 순위나 보기
-  document.getElementById("rand").addEventListener("click", () => {
-    const pool = ids.filter(id => id !== (cur && cur.dataset.id));
-    location.href = "/" + pool[Math.floor(Math.random() * pool.length)] + "/";
+  // ── 첫 화면: 오늘의 순위 (한국 날짜 기준, 누구에게나 같은 순위 — build.mjs 와 같은 계산) ──
+  const today = $("today");
+  const day = Math.floor((Date.now() + 9 * 3600e3) / 86400e3);
+  if (today) {
+    const order = today.dataset.order.split(","), id = order[(day * 8) % order.length], box = $("todayBox");
+    if (box.dataset.id !== id) {
+      const tpl = today.querySelector(`template[data-id="${id}"]`);
+      if (tpl) { box.replaceChildren(tpl.content.cloneNode(true)); box.dataset.id = id; }
+    }
+    const k = new Date(Date.now() + 9 * 3600e3);
+    $("todayDate").textContent = `${k.getUTCMonth() + 1}월 ${k.getUTCDate()}일`;
+  }
+
+  // ── 첫 화면: 알고 계셨어요? (몇 초마다 바뀜, 움직임 줄이기 설정이면 멈춤) ──
+  const fa = $("fact"), fj = $("facts");
+  if (fa && fj) {
+    const facts = JSON.parse(fj.textContent);
+    let i = day % facts.length, paused = false, timer;
+    const show = () => {
+      const f = facts[i]; fa.href = "/" + f.id + "/";
+      fa.innerHTML = ""; const s = document.createElement("span"); s.className = "ft"; s.textContent = f.tab; fa.append(s, f.t);
+    };
+    const step = () => {
+      if (paused || document.hidden) return;
+      i = (i + 1) % facts.length;
+      fa.classList.add("out"); setTimeout(() => { show(); fa.classList.remove("out"); }, 250);
+    };
+    const run = () => { clearInterval(timer); if (!still.matches) timer = setInterval(step, 5000); };
+    for (const [ev, v] of [["mouseenter", true], ["mouseleave", false], ["focus", true], ["blur", false]]) fa.addEventListener(ev, () => { paused = v; });
+    still.addEventListener("change", run);
+    run();
+  }
+
+  // ── 첫 화면: 퀴즈 카드 뒤집기 ──
+  const flip = (c, on) => {
+    c.classList.toggle("on", on);
+    const f = c.querySelector(".qf"), b = c.querySelector(".qb");
+    f.setAttribute("aria-expanded", on); f.inert = on; b.inert = !on;
+    (on ? b.querySelector("a") : f).focus({ preventScroll: true });
+  };
+  document.addEventListener("click", e => {
+    const c = e.target.closest(".qcard");
+    if (!c) return;
+    if (e.target.closest(".qf")) flip(c, true);
+    else if (e.target.closest(".qback") || (e.target.closest(".qb") && !e.target.closest("a"))) flip(c, false);
+  });
+
+  // ── 순위 페이지: 공유하기 (휴대폰은 공유 창, 안 되면 링크 복사) ──
+  const sh = $("share");
+  if (sh) sh.addEventListener("click", async () => {
+    const link = location.origin + location.pathname, title = sh.dataset.title + " | " + document.title.split(" | ").pop();
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      try { await navigator.share({ title, url: link }); return; } catch (e) { if (e.name === "AbortError") return; }
+    }
+    try { await navigator.clipboard.writeText(link); }
+    catch { const t = document.createElement("textarea"); t.value = link; t.style.position = "fixed"; t.style.opacity = "0"; document.body.append(t); t.select(); document.execCommand("copy"); t.remove(); }
+    toast("링크가 복사됐어요");
   });
 })();
