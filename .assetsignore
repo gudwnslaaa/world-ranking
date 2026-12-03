@@ -1,0 +1,14 @@
+# 사이트에 올라가면 안 되는 설정·작업 파일
+.assetsignore
+.gitignore
+wrangler.jsonc
+package.json
+package-lock.json
+data.js
+tools
+README.md
+node_modules
+.wrangler
+.git
+.playwright-mcp
+.claude

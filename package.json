@@ -1,0 +1,9 @@
+{
+  "name": "world-ranking",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "deploy": "node tools/build.mjs && npx wrangler deploy"
+  }
+}

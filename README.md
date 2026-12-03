@@ -1,0 +1,23 @@
+# 세상의 모든 순위
+
+세계 부자, 행복한 나라, 여권 파워 등 순위 21가지를 시상대 모양으로 보여 주는 정적 사이트.
+
+- 주소: https://world-ranking.gudwnslaaa.workers.dev
+- 배포: Cloudflare Workers 정적 자산(스크립트 없음). main에 푸시하면 Workers Builds가 `npm run build` 후 자동 배포 (수동: `npm run deploy`)
+
+## 구조
+- `data.js` — **순위 데이터·페이지 제목·사이트 설정 (숫자는 여기만 고치면 됨)**
+- `tools/build.mjs` — data.js로 아래 파일을 만듦 (직접 고치지 말 것)
+  - `index.html` 첫 화면(목차), `<순위id>/index.html` 순위별 페이지 21개, `404.html`, `sitemap.xml`, `robots.txt`
+- `site.css` 공용 스타일, `app.js` 버튼 동작(아무 순위나 보기, 옛 주소 `/#rich` → `/rich/` 이동)
+
+## 숫자 고치기
+1. `data.js` 에서 값 수정 (GitHub 웹에서 연필 아이콘으로 고쳐도 됨)
+2. 기준 달이 바뀌면 `SITE.updated`, `SITE.lastmod` 도 수정
+3. main에 커밋 → 자동 배포 (1~2분)
+
+## 검색엔진 소유 확인
+`data.js` 의 `SITE.verify.google` / `SITE.verify.naver` 에 인증 코드(content 값)를 넣고 커밋하면 모든 페이지 `<head>`에 메타태그가 들어갑니다.
+
+## 도메인을 연결할 때
+`data.js` 의 `SITE.origin` 을 새 주소로 바꾸고, `wrangler.jsonc` 에 routes 추가.

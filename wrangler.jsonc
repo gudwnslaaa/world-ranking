@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "world-ranking",
+  "compatibility_date": "2026-12-01",
+  // 스크립트 없이 정적 파일만 서빙 → 정적 파일 요청은 Workers 무료 요청 한도(하루 10만)에 포함되지 않음
+  "assets": {
+    "directory": ".",
+    // /rich 로 들어오면 /rich/ 로 자동 이동 (기본 동작)
+    // 없는 주소는 /404.html 을 404 상태로 보여 줌
+    "not_found_handling": "404-page"
+  },
+  "workers_dev": true,
+  "preview_urls": false
+  // 도메인을 사면 아래처럼 추가 (그리고 data.js 의 SITE.origin 을 바꾼 뒤 다시 배포)
+  // "routes": [{ "pattern": "example.com", "custom_domain": true }]
+}
