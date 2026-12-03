@@ -1,13 +1,17 @@
 // 세상의 모든 순위 — 화면 동작 (순위 내용은 data.js → npm run build 로 만든 HTML에 이미 들어 있음)
 (() => {
   const $ = id => document.getElementById(id);
+  // 언어마다 다른 문구·주소 (build.mjs 가 페이지 끝에 넣음)
+  let U = { lang: "ko", base: "/", locale: "ko-KR", none: "찾는 순위가 없어요. 제보해 주세요", copied: "링크가 복사됐어요", rank: "{r}위", langs: {} };
+  try { U = { ...U, ...JSON.parse($("ui").textContent) }; } catch {}
+  const B = U.base, rankTxt = r => U.rank.replace("{r}", r);
   const chips = $("chips");
   const ids = [...chips.querySelectorAll("a[data-id]")].map(a => a.dataset.id);
   const still = matchMedia("(prefers-reduced-motion: reduce)");
 
   // 예전 주소(/#rich)로 들어오면 새 주소(/rich/)로 옮김
   const h = decodeURIComponent(location.hash.slice(1));
-  if (location.pathname === "/" && ids.includes(h)) { location.replace("/" + h + "/"); return; }
+  if (location.pathname === B && ids.includes(h)) { location.replace(B + h + "/"); return; }
 
   // 지금 보는 순위 버튼이 가로 목록 가운데 오도록 (세로 스크롤은 건드리지 않음)
   const cur = chips.querySelector("a[aria-current=page]");
@@ -16,7 +20,7 @@
   // 아무 순위나 보기 (PC는 머리말 버튼, 휴대폰은 주제 버튼 줄 끝의 '랜덤')
   for (const b of document.querySelectorAll("[data-rand]")) b.addEventListener("click", () => {
     const pool = ids.filter(id => id !== (cur && cur.dataset.id));
-    location.href = "/" + pool[Math.floor(Math.random() * pool.length)] + "/";
+    location.href = B + pool[Math.floor(Math.random() * pool.length)] + "/";
   });
 
   // ── 첫 화면: 검색 (순위 제목·탭 이름·1~3위 이름) ──
@@ -32,15 +36,15 @@
       if (!q) { sres.hidden = true; return; }
       const hit = rows.filter(x => x.all.includes(q));
       if (!hit.length) {
-        const p = el("p", "none", "찾는 순위가 없어요. 제보해 주세요 ");
+        const p = el("p", "none", U.none + " ");
         const a = el("a", "", email); a.href = "mailto:" + email; p.append(a);
         sres.append(p);
       } else {
         const ul = el("ul");
         for (const x of hit.slice(0, 8)) {
-          const li = el("li"), a = el("a"); a.href = "/" + x.id + "/";
+          const li = el("li"), a = el("a"); a.href = B + x.id + "/";
           const who = x.n.find(n => norm(n).includes(q));
-          a.append(el("b", "", x.t), el("span", "", who ? `${x.b} · ${who}` : `${x.b} · 1위 ${x.n[0]}`));
+          a.append(el("b", "", x.t), el("span", "", who ? `${x.b} · ${who}` : `${x.b} · ${rankTxt(1)} ${x.n[0]}`));
           li.append(a); ul.append(li);
         }
         sres.append(ul);
@@ -90,7 +94,7 @@
       if (tpl) { box.replaceChildren(tpl.content.cloneNode(true)); box.dataset.id = id; }
     }
     const k = new Date(Date.now() + 9 * 3600e3);
-    $("todayDate").textContent = `${k.getUTCMonth() + 1}월 ${k.getUTCDate()}일`;
+    $("todayDate").textContent = U.lang === "ko" ? `${k.getUTCMonth() + 1}월 ${k.getUTCDate()}일` : new Intl.DateTimeFormat(U.locale, { month: "short", day: "numeric", timeZone: "UTC" }).format(k);
   }
 
   // ── 첫 화면: 알고 계셨어요? (몇 초마다 바뀜, 움직임 줄이기 설정이면 멈춤) ──
@@ -99,7 +103,7 @@
     const facts = JSON.parse(fj.textContent);
     let i = day % facts.length, paused = false, timer;
     const show = () => {
-      const f = facts[i]; fa.href = "/" + f.id + "/";
+      const f = facts[i]; fa.href = B + f.id + "/";
       fa.innerHTML = ""; const s = document.createElement("span"); s.className = "ft"; s.textContent = f.tab; fa.append(s, f.t);
     };
     const step = () => {
@@ -136,6 +140,47 @@
     }
     try { await navigator.clipboard.writeText(link); }
     catch { const t = document.createElement("textarea"); t.value = link; t.style.position = "fixed"; t.style.opacity = "0"; document.body.append(t); t.select(); document.execCommand("copy"); t.remove(); }
-    toast("링크가 복사됐어요");
+    toast(U.copied);
   });
+
+  // ── 첫 화면: 우리나라는 몇 위? (Cloudflare 가 알려 주는 접속 국가 코드, 저장하지 않음) ──
+  const myc = $("myc"), mycData = $("mycData");
+  if (myc && mycData) {
+    const data = JSON.parse(mycData.textContent);
+    const show = cc => {
+      const list = data[cc];
+      if (!list || !list.length) { myc.hidden = true; return; }
+      const box = $("mycChips"); box.replaceChildren();
+      for (const [id, tab, who, k] of list) {
+        const a = document.createElement("a"); a.href = B + id + "/";
+        const sp = document.createElement("span"); sp.textContent = tab + (who ? " · " + who : "");
+        const b = document.createElement("b"); b.textContent = rankTxt(k);
+        a.append(sp, " ", b); box.append(a);
+      }
+      try { $("mycName").textContent = new Intl.DisplayNames([U.locale], { type: "region" }).of(cc); } catch { $("mycName").textContent = cc; }
+      myc.dataset.cc = cc; myc.hidden = false;
+    };
+    fetch("/cdn-cgi/trace").then(r => r.ok ? r.text() : "").then(t => {
+      const m = t.match(/^loc=([A-Z]{2})$/m);
+      if (m && m[1] !== myc.dataset.cc) show(m[1]);
+    }).catch(() => {});
+  }
+
+  // ── 언어: 지구 아이콘에서 고르면 기억, 브라우저 언어가 다르면 안내 띠 ──
+  const LS = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+  for (const a of document.querySelectorAll(".lang a[data-lang]")) a.addEventListener("click", () => LS.set("lang", a.dataset.lang));
+  document.addEventListener("click", e => { const d = document.querySelector(".lang[open]"); if (d && !e.target.closest(".lang")) d.open = false; });
+  const lb = $("lbanner");
+  if (lb && !LS.get("lang")) {
+    const want = (navigator.languages || [navigator.language]).map(l => String(l).toLowerCase().split("-")[0]).find(c => U.langs[c]);
+    if (want && want !== U.lang) {
+      const L = U.langs[want], link = document.querySelector(`.lang a[data-lang="${want}"]`);
+      const p = document.createElement("p"); p.lang = want; p.textContent = L.q;
+      const yes = document.createElement("a"); yes.lang = want; yes.textContent = L.yes; yes.href = link ? link.getAttribute("href") : L.base;
+      yes.addEventListener("click", () => LS.set("lang", want));
+      const no = document.createElement("button"); no.type = "button"; no.lang = want; no.textContent = L.no;
+      no.addEventListener("click", () => { LS.set("lang", U.lang); lb.hidden = true; });
+      lb.append(p, yes, no); lb.hidden = false;
+    }
+  }
 })();

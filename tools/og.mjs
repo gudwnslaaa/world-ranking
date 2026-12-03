@@ -2,17 +2,22 @@
 import { Resvg } from "@resvg/resvg-js";
 import { fileURLToPath } from "node:url";
 
-const FONT = fileURLToPath(new URL("./fonts/BlackHanSans-Regular.ttf", import.meta.url));
+const F = n => fileURLToPath(new URL("./fonts/" + n, import.meta.url));
+const FONTS = [F("BlackHanSans-Regular.ttf"), F("NotoSansJP-Black.otf"), F("NotoSansSC-Black.otf")];
+// 언어별 글꼴 (Black Han Sans 에 없는 글자는 아래 글꼴로 채움)
+const FAMILY = { ja: "Noto Sans JP", zh: "Noto Sans SC" };
 const C = { ink: "#17181c", mute: "#686a72", soft: "#f4f4f6", gold: "#e9b416", silver: "#a9b0ba", bronze: "#c47b3e", kr: "#0047a0" };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // 이 글꼴에 없는 글자 바꾸기 (가운뎃점 → 쉼표)
-const fix = s => String(s).replace(/\s*·\s*/g, ", ");
+let fix = s => String(s).replace(/\s*·\s*/g, ", ");
 // 글자 폭 어림 (em 단위)
-const em = s => [...s].reduce((w, c) => w + (/[ㄱ-힣一-鿿]/.test(c) ? 1 : /[A-Z0-9]/.test(c) ? 0.66 : /[a-z]/.test(c) ? 0.56 : c === " " ? 0.3 : 0.38), 0);
+const em = s => [...s].reduce((w, c) => w + (/[ㄱ-힣一-鿿぀-ヿ＀-￯]/.test(c) ? 1 : /[A-Z0-9]/.test(c) ? 0.66 : /[a-z]/.test(c) ? 0.56 : c === " " ? 0.3 : 0.38), 0);
 const fit = (s, max, width) => Math.min(max, Math.floor(width / Math.max(em(s), 1)));
 
 /** spec: { kicker, title, spots: [{name, rank, kr}] × 3 (1·2·3위 순서) } */
-export function ogPng({ kicker, title, spots }) {
+export function ogPng({ kicker, title, spots, lang = "ko" }) {
+  const fam = FAMILY[lang] || "Black Han Sans", cjk = !!FAMILY[lang];
+  fix = cjk ? (x => String(x)) : (x => String(x).replace(/\s*·\s*/g, ", "));
   title = fix(title);
   const ts = fit(title, 72, 1020);
   const base = 548, W = 250, G = 14, cx = 600;
@@ -29,7 +34,7 @@ export function ogPng({ kicker, title, spots }) {
 <text x="${x + W / 2}" y="${y + 14 + rs * 0.86}" font-size="${rs}" fill="#fff" text-anchor="middle">${esc(s.rank)}</text>
 <text x="${x + W / 2}" y="${y - 20}" font-size="${ns}" fill="${s.kr ? C.kr : C.ink}" text-anchor="middle">${esc(name)}</text>`;
   }).join("\n");
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Black Han Sans">
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="${fam}" font-weight="${cjk ? 900 : 400}">
 <rect width="1200" height="630" fill="#fff"/>
 <rect x="36" y="36" width="1128" height="558" rx="30" fill="${C.soft}"/>
 <text x="90" y="112" font-size="30" fill="${C.mute}">${esc(fix(kicker))}</text>
@@ -37,5 +42,5 @@ export function ogPng({ kicker, title, spots }) {
 ${blocks}
 <rect x="${cx - 410}" y="${base}" width="820" height="16" rx="4" fill="${C.ink}"/>
 </svg>`;
-  return new Resvg(svg, { fitTo: { mode: "original" }, font: { fontFiles: [FONT], loadSystemFonts: false, defaultFontFamily: "Black Han Sans" } }).render().asPng();
+  return new Resvg(svg, { fitTo: { mode: "original" }, font: { fontFiles: FONTS, loadSystemFonts: false, defaultFontFamily: fam } }).render().asPng();
 }
