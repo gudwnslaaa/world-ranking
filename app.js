@@ -13,11 +13,59 @@
   const cur = chips.querySelector("a[aria-current=page]");
   if (cur) chips.scrollLeft = cur.offsetLeft - (chips.clientWidth - cur.offsetWidth) / 2;
 
-  // 아무 순위나 보기
-  $("rand").addEventListener("click", () => {
+  // 아무 순위나 보기 (PC는 머리말 버튼, 휴대폰은 주제 버튼 줄 끝의 '랜덤')
+  for (const b of document.querySelectorAll("[data-rand]")) b.addEventListener("click", () => {
     const pool = ids.filter(id => id !== (cur && cur.dataset.id));
     location.href = "/" + pool[Math.floor(Math.random() * pool.length)] + "/";
   });
+
+  // ── 첫 화면: 검색 (순위 제목·탭 이름·1~3위 이름) ──
+  const sq = $("sq"), sres = $("sres"), sidx = $("sidx");
+  if (sq && sidx) {
+    const { email, list } = JSON.parse(sidx.textContent);
+    const norm = s => String(s).toLowerCase().replace(/\s+/g, "");
+    const rows = list.map(x => ({ ...x, all: norm([x.t, x.b, ...x.n].join("|")) }));
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const run = () => {
+      const q = norm(sq.value);
+      sres.replaceChildren();
+      if (!q) { sres.hidden = true; return; }
+      const hit = rows.filter(x => x.all.includes(q));
+      if (!hit.length) {
+        const p = el("p", "none", "찾는 순위가 없어요. 제보해 주세요 ");
+        const a = el("a", "", email); a.href = "mailto:" + email; p.append(a);
+        sres.append(p);
+      } else {
+        const ul = el("ul");
+        for (const x of hit.slice(0, 8)) {
+          const li = el("li"), a = el("a"); a.href = "/" + x.id + "/";
+          const who = x.n.find(n => norm(n).includes(q));
+          a.append(el("b", "", x.t), el("span", "", who ? `${x.b} · ${who}` : `${x.b} · 1위 ${x.n[0]}`));
+          li.append(a); ul.append(li);
+        }
+        sres.append(ul);
+      }
+      sres.hidden = false;
+    };
+    sq.addEventListener("input", run);
+    sq.addEventListener("keydown", e => {
+      if (e.key === "Enter") { const a = sres.querySelector("a"); if (a) location.href = a.href; }
+      if (e.key === "Escape") { sq.value = ""; run(); }
+    });
+    document.addEventListener("click", e => { if (!e.target.closest(".search")) sres.hidden = true; });
+    sq.addEventListener("focus", () => { if (sq.value) run(); });
+  }
+
+  // ── 첫 화면: 퀴즈 묶음 '더 보기' (주소가 /#quiz 면 모두 펼침) ──
+  const openGroup = (btn, focus) => {
+    const shown = [...btn.parentElement.querySelectorAll(".qcard[hidden]")];
+    for (const c of shown) c.hidden = false;
+    btn.remove();
+    if (focus && shown[0]) shown[0].querySelector(".qf").focus({ preventScroll: true });
+  };
+  document.addEventListener("click", e => { const b = e.target.closest(".qmore"); if (b) openGroup(b, true); });
+  const openAll = () => { if (location.hash === "#quiz") for (const b of document.querySelectorAll(".qmore")) openGroup(b); };
+  openAll(); addEventListener("hashchange", openAll);
 
   // 안내 문구 잠깐 띄우기
   let tt;

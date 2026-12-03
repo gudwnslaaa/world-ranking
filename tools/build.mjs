@@ -1,4 +1,4 @@
-// config.js + data.js → index.html, <순위>/index.html, 404.html, og/*.png, sitemap.xml, robots.txt 생성
+// config.js + data.js → index.html, <순위>/index.html, about/, privacy/, 404.html, og/*.png, sitemap.xml, robots.txt 생성
 // 실행: npm run build   (Cloudflare Workers Builds도 배포 전에 이 명령을 실행)
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -6,10 +6,12 @@ import { fileURLToPath } from "node:url";
 import { SITE } from "../config.js";
 import { SEO, R, KR, G, WHY } from "../data.js";
 import { ogPng } from "./og.mjs";
+import { icon, iconFor } from "./icons.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const strip = s => String(s).replace(/<[^>]+>/g, "");
+const json = o => JSON.stringify(o).replace(/</g, "\\u003c");
 const url = p => SITE.origin + p;
 const isKr = n => KR.includes(n);
 const rankOf = (it, i) => it[3] || String(i + 1);
@@ -31,10 +33,18 @@ const groupOf = id => G.find(([, ids]) => ids.includes(id));
     if (!SEO[r.id]) throw new Error(`data.js SEO에 "${r.id}" 제목이 없습니다`);
     if (!r.quiz) throw new Error(`data.js "${r.id}"에 quiz 질문이 없습니다`);
     if (!/^\d{4}\.\d{1,2}\.\d{1,2}$/.test(r.updated || "")) throw new Error(`data.js "${r.id}"의 updated는 2026.12.3 형식이어야 합니다`);
+    if (!/\d{4}년/.test(r.asof || "")) throw new Error(`data.js "${r.id}"의 asof는 "2026년 4월 발표"처럼 써야 합니다`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(r.added || "")) throw new Error(`data.js "${r.id}"의 added는 2026-12-04 형식이어야 합니다`);
   }
   for (const id of ORDER) if (!byId[id]) throw new Error(`data.js G에 없는 순위 id: ${id}`);
   if (ORDER.length !== R.length) throw new Error("data.js G에 빠진 순위가 있습니다");
 }
+
+// 묶음 색 (퀴즈 카드 위쪽 띠·물음표 원) — G 의 묶음 순서대로
+const GROUP_COLORS = ["#2f9e62", "#7b5cd6", "#1d9aa8", "#e0573a"];
+// "2026년 4월 발표" → "2026년 4월", "2026년 발표" → "2026년" (페이지 제목용)
+const asofYM = r => { const m = r.asof.match(/(\d{4})년(?:\s*(\d{1,2})월)?/); return m[2] ? `${m[1]}년 ${m[2]}월` : `${m[1]}년`; };
+const PAGES_DATE = "2026-12-04"; // 소개·개인정보처리방침을 마지막으로 고친 날 (sitemap)
 
 // 오늘의 순위: 한국 날짜 기준 하루 번호 → 순위 (app.js 와 같은 계산)
 const dayNo = t => Math.floor((t + 9 * 3600e3) / 86400e3);
@@ -75,7 +85,7 @@ ${noindex ? `<meta name="robots" content="noindex">` : `<link rel="canonical" hr
 <meta name="twitter:image" content="${img}">
 ${verify}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-${ld.map(o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`).join("\n")}
+${ld.map(o => `<script type="application/ld+json">${json(o)}</script>`).join("\n")}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -89,22 +99,28 @@ ${SITE.analytics ? `<script defer src="https://static.cloudflareinsights.com/bea
 function header(isHome) {
   const brand = isHome ? `<h1 class="brand">${esc(SITE.name)}</h1>` : `<a class="brand" href="/">${esc(SITE.name)}</a>`;
   return `<header>
-  <div>${brand}<p>궁금했던 순위 ${R.length}가지, 1위부터 한눈에. ${esc(SITE.updated)} 기준 최신 발표 자료로 모았습니다.</p></div>
-  <button class="rand" id="rand" type="button">아무 순위나 보기</button>
+  <div>${brand}<p class="lead"><span class="long">궁금했던 순위 ${R.length}가지, 1위부터 한눈에. ${esc(SITE.updated)} 기준 최신 발표 자료로 모았습니다.</span><span class="short">궁금했던 순위 ${R.length}가지, 1위부터 한눈에.</span></p></div>
+  <button class="rand" data-rand type="button">아무 순위나 보기</button>
 </header>`;
 }
 
+// 주제 버튼 줄 (+ 휴대폰에서만 보이는 끝의 '랜덤' 버튼)
 function chips(cur) {
-  return `<nav class="chips" id="chips" aria-label="순위 주제">` + G.map(([g, ids]) => `<span class="g">${esc(g)}</span>` + ids.map(id => {
+  return `<div class="chipbar"><nav class="chips" id="chips" aria-label="순위 주제">` + G.map(([g, ids]) => `<span class="g">${esc(g)}</span>` + ids.map(id => {
     const r = byId[id];
     return `<a href="/${r.id}/" data-id="${r.id}"${r.id === cur ? ` aria-current="page"` : ""}>${esc(r.tab)}</a>`;
-  }).join("")).join("") + `</nav>`;
+  }).join("")).join("") + `</nav><button class="dice" data-rand type="button" aria-label="아무 순위나 보기">${icon("dice")}<span>랜덤</span></button></div>`;
 }
 
-const card = x => `<a class="card" href="/${x.id}/"><div class="t">${esc(x.title)}</div><div class="w"><span class="m">1</span><b>${esc(x.items[0][0])}</b></div>${WHY[x.id] ? `<div class="tip">${esc(WHY[x.id][0])}</div>` : ""}</a>`;
-const cards = list => `<div class="grid">${list.map(card).join("")}</div>`;
+const card = (x, extra = "") => `<a class="card" href="/${x.id}/"><div class="t">${extra}${esc(x.title)}</div><div class="w"><span class="m">1</span><b>${esc(x.items[0][0])}</b></div>${WHY[x.id] ? `<div class="tip">${esc(WHY[x.id][0])}</div>` : ""}</a>`;
+const cards = list => `<div class="grid">${list.map(x => card(x)).join("")}</div>`;
 
-const footer = `<footer>순위는 발표 기관의 기준에 따라 달라질 수 있어요. 각 순위 아래에 출처와 기준일을 적어 두었습니다. 파란색 줄은 대한민국입니다.<br>문의: <a href="mailto:${SITE.email}">${SITE.email}</a></footer>
+const mail = `<a href="mailto:${SITE.email}">${SITE.email}</a>`;
+const footer = `<footer>
+  <nav class="flinks" aria-label="사이트 안내"><a href="/about/">소개</a><span aria-hidden="true">·</span><a href="/privacy/">개인정보처리방침</a><span aria-hidden="true">·</span>문의 ${mail}<span aria-hidden="true">·</span><a href="/#quiz">전체 순위</a></nav>
+  <p>순위는 각 발표 기관 자료를 바탕으로 정리했으며 기관 사정에 따라 바뀔 수 있습니다. 파란색 줄은 대한민국입니다.</p>
+  <p>© 2026 ${esc(SITE.name)}</p>
+</footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="/app.js" defer></script>
@@ -119,7 +135,7 @@ function podium(r, pre = "") {
     const it = top[i]; if (!it) return "<div></div>";
     const wt = WHY[r.id] && WHY[r.id][i], rk = rankOf(it, i), tid = `${pre}tip${i}`;
     const tip = wt ? `<button class="why" type="button" aria-expanded="false" aria-controls="${tid}">왜 ${esc(rk)}위일까?</button><div class="tip" id="${tid}" role="tooltip">${esc(wt)}</div>` : "";
-    return `<div class="spot ${cls[i]} ${isKr(it[0]) ? "kr" : ""}"><div class="who"><b>${esc(it[0])}</b>${it[1] ? `<span>${esc(it[1])}</span>` : ""}${valTxt(r, it) ? `<span class="v">${esc(valTxt(r, it))}</span>` : ""}${tip}</div><div class="block" aria-label="${esc(rk)}위">${esc(rk)}</div></div>`;
+    return `<div class="spot ${cls[i]} ${isKr(it[0]) ? "kr" : ""}"><div class="who"><b>${esc(it[0])}</b>${it[1] ? `<span class="sub" title="${esc(it[1])}">${esc(it[1])}</span>` : ""}${valTxt(r, it) ? `<span class="v">${esc(valTxt(r, it))}</span>` : ""}${tip}</div><div class="block" aria-label="${esc(rk)}위">${esc(rk)}</div></div>`;
   }).join("") + `</div><div class="base"></div>`;
 }
 
@@ -129,7 +145,7 @@ function stage(r) {
     const i = j + 3, p = w ? w(it[2]) : null;
     return `<li class="${isKr(it[0]) ? "kr" : ""}"><span class="rk">${esc(rankOf(it, i))}</span><div class="nm">${esc(it[0])}${it[1] ? `<small>${esc(it[1])}</small>` : ""}${p != null ? `<div class="bar"><i style="width:${p}%"></i></div>` : ""}</div><span class="val">${esc(valTxt(r, it))}</span></li>`;
   }).join("");
-  return `<section class="stage" id="stage"><h1 class="ttl">${esc(r.title)}</h1><div class="meta"><span class="upd">마지막 업데이트 ${esc(r.updated)}</span><button class="share" id="share" type="button" data-title="${esc(r.title)}">공유하기</button></div><p class="q">${esc(r.q)}</p>${podium(r)}<ol class="rest">${rest}</ol><p class="note">${r.note}</p><p class="src">출처: ${r.src.map(s => `<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(", ")}</p></section>`;
+  return `<section class="stage" id="stage"><h1 class="ttl">${esc(r.title)}</h1><div class="meta"><span class="upd">자료 기준: ${esc(r.asof)}</span><span class="upd">사이트 확인: ${esc(r.updated)}</span><button class="share" id="share" type="button" data-title="${esc(r.title)}">공유하기</button></div><p class="q">${esc(r.q)}</p>${podium(r)}<ol class="rest">${rest}</ol><p class="note">${r.note}</p><p class="src">출처: ${r.src.map(s => `<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(", ")}</p></section>`;
 }
 
 function describe(r) {
@@ -147,8 +163,11 @@ for (const r of R) {
   const prev = byId[ORDER[(k - 1 + ORDER.length) % ORDER.length]], next = byId[ORDER[(k + 1) % ORDER.length]];
   const [gName, gIds] = groupOf(r.id), gi = gIds.indexOf(r.id);
   const recs = gIds.map((_, j) => gIds[(gi + 1 + j) % gIds.length]).filter(id => id !== r.id).slice(0, 3).map(id => byId[id]);
-  const others = ORDER.filter(id => id !== r.id && !recs.some(x => x.id === id)).map(id => byId[id]);
-  const title = `${SEO[r.id]} (${SITE.updated}) | ${SITE.name}`;
+  // 다른 묶음에서 6개: 묶음마다 돌아가며 하나씩 (페이지마다 시작점을 달리 해서 골고루)
+  const lists = G.filter(([g]) => g !== gName).map(([, ids]) => ids.map((_, j) => ids[(j + k) % ids.length]));
+  const others = [];
+  for (let j = 0; others.length < 6 && j < 30; j++) for (const l of lists) if (l[j] && others.length < 6) others.push(byId[l[j]]);
+  const title = `${SEO[r.id]} (${asofYM(r)}) | ${SITE.name}`;
   const ld = [{
     "@context": "https://schema.org", "@type": "ItemList", name: r.title, description: r.q, url: url(path), dateModified: isoDate(r.updated),
     itemListElement: r.items.map((it, i) => ({ "@type": "ListItem", position: Number(rankOf(it, i)) || i + 1, name: it[0] })),
@@ -159,10 +178,19 @@ for (const r of R) {
   }];
   const pn = `<nav class="pn" aria-label="이전·다음 순위"><a class="prev" href="/${prev.id}/">← 이전 순위<b>${esc(prev.title)}</b></a><a class="next" href="/${next.id}/">다음 순위 →<b>${esc(next.title)}</b></a></nav>`;
   out(`${r.id}/index.html`, head({ title, desc: describe(r), path, og: r.id, ld }) + "\n" + header(false) + "\n" + chips(r.id) +
-    `\n<main>\n  ${stage(r)}\n  ${pn}\n  <h2 class="sec">${esc(gName)} 다른 순위</h2>\n  ${cards(recs)}\n  <h2 class="sec">다른 순위의 1위는?</h2>\n  ${cards(others)}\n</main>\n` + footer);
+    `\n<main>\n  ${stage(r)}\n  ${pn}\n  <h2 class="sec">${esc(gName)} 다른 순위</h2>\n  ${cards(recs)}\n  <h2 class="sec">다른 순위의 1위는?</h2>\n  ${cards(others)}\n  <p class="allr"><a href="/#quiz">전체 순위 보기 →</a></p>\n</main>\n` + footer);
 }
 
 // ── 첫 화면 ──
+// 0) 검색창 (순위 제목·탭 이름·1~3위 이름)
+const sidx = ORDER.map(id => { const r = byId[id]; return { id, t: r.title, b: r.tab, n: r.items.slice(0, 3).map(x => x[0]) }; });
+const search = `<div class="search" role="search">
+  <label class="sr" for="sq">순위 찾기</label>${icon("search", "sico")}
+  <input id="sq" type="search" placeholder="순위 찾기 (예: 여권, 삼성, 치킨)" autocomplete="off" enterkeyhint="search" aria-controls="sres">
+  <div id="sres" class="sres" hidden></div>
+</div>
+<script type="application/json" id="sidx">${json({ email: SITE.email, list: sidx })}</script>`;
+
 // 1) 오늘의 순위
 const now = Date.now(), d0 = dayNo(now), todayId = ORDER[todayIdx(d0)];
 const todayInner = r => `<h2 class="ttl">${esc(r.title)}</h2><p class="q">${esc(r.q)}</p>${podium(r, "t-")}<p class="more-wrap"><a class="more" href="/${r.id}/">이 순위 전체 보기</a></p>`;
@@ -188,22 +216,84 @@ const facts = ORDER.flatMap(id => strip(byId[id].note).split(/(?<=[.])\s+/).map(
   .filter(s => s.length >= 18 && !SKIP.test(s)).map(s => ({ id, tab: byId[id].tab, t: s })));
 const f0 = facts[d0 % facts.length];
 const fact = `<p class="fact"><b>알고 계셨어요?</b><a id="fact" href="/${f0.id}/"><span class="ft">${esc(f0.tab)}</span>${esc(f0.t)}</a></p>
-<script type="application/json" id="facts">${JSON.stringify(facts).replace(/</g, "\\u003c")}</script>`;
+<script type="application/json" id="facts">${json(facts)}</script>`;
 
-// 4) 순위마다 1위는? (퀴즈 카드, 묶음별)
+// 4) 새로 들어온 순위 (added 최근 순, 같은 날이면 나중에 넣은 것 먼저)
+const fresh = R.map((r, i) => [r, i]).sort((a, b) => b[0].added.localeCompare(a[0].added) || b[1] - a[1]).slice(0, 6).map(([r]) => r);
+const md = d => { const [, m, dd] = d.split("-").map(Number); return `${m}월 ${dd}일`; };
+const freshSec = `<section aria-labelledby="nh"><h2 class="sec" id="nh">새로 들어온 순위</h2><div class="grid">${fresh.map(r => card(r, `<span class="new">${md(r.added)} 추가</span>`)).join("")}</div></section>`;
+
+// 5) 순위마다 1위는? (퀴즈 카드, 묶음별 색·아이콘, 처음 4개만 보이고 '더 보기')
 const short = s => { const p = String(s).split(/(?<=\.)\s+/); return p[0].length < 15 && p[1] ? p[0] + " " + p[1] : p[0]; };
-const qcard = r => `<div class="qcard"><div class="qin">
-<button class="qf" type="button" aria-expanded="false"><span class="m">?</span><b>${esc(r.quiz)}</b><small>눌러서 정답 보기</small></button>
+const qcard = (r, hide) => `<div class="qcard"${hide ? " hidden" : ""}><div class="qin">
+<button class="qf" type="button" aria-expanded="false"><span class="qtop"><span class="m">?</span>${iconFor(r.id)}</span><b>${esc(r.quiz)}</b><small>눌러서 정답 보기</small></button>
 <div class="qb" inert><div class="w"><span class="m">1</span><b>${esc(r.items[0][0])}</b></div><p>${esc(short(WHY[r.id] ? WHY[r.id][0] : r.items[0][1] || ""))}</p><a href="/${r.id}/">순위 보기 →</a><button class="qback" type="button" aria-label="문제 다시 보기">↺</button></div>
 </div></div>`;
-const quiz = `<section aria-labelledby="qh"><h2 class="sec" id="qh">순위마다 1위는?</h2><p class="qhint">카드를 누르면 1위가 나와요.</p>
-${G.map(([g, ids]) => `<h3 class="grp">${esc(g)}</h3><div class="grid qgrid">${ids.map(id => qcard(byId[id])).join("")}</div>`).join("\n")}</section>`;
+const SHOW = 4;
+const quiz = `<section id="quiz" aria-labelledby="qh"><h2 class="sec" id="qh">순위마다 1위는?</h2><p class="qhint">카드를 누르면 1위가 나와요.</p>
+${G.map(([g, ids], gi) => {
+  const extra = ids.length - SHOW;
+  return `<div class="qgroup" style="--gc:${GROUP_COLORS[gi % GROUP_COLORS.length]}"><h3 class="grp"><i aria-hidden="true"></i>${esc(g)} <small>${ids.length}개</small></h3><div class="grid qgrid">${ids.map((id, j) => qcard(byId[id], j >= SHOW)).join("")}</div>${extra > 0 ? `<button class="qmore" type="button" aria-expanded="false">이 묶음 더 보기 (${extra}개)</button>` : ""}</div>`;
+}).join("\n")}</section>`;
 
 const homeTitle = `${SITE.name} | 세계 부자·행복한 나라·여권 파워 등 순위 ${R.length}가지 (${SITE.updated})`;
 const homeDesc = `세계 부자, 행복한 나라, 여권 파워, 군사력, 살기 좋은 도시, 유튜브 구독자까지 궁금했던 순위 ${R.length}가지를 시상대로 한눈에. ${SITE.updated} 기준 최신 발표 자료와 출처를 함께 정리했습니다.`;
 out("index.html", head({
   title: homeTitle, desc: homeDesc, path: "/", ld: [{ "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, url: url("/"), inLanguage: "ko" }],
-}) + "\n" + header(true) + "\n" + chips(null) + `\n<main>\n  ${today}\n  ${krband}\n  ${fact}\n  ${quiz}\n</main>\n` + footer);
+}) + "\n" + header(true) + "\n" + search + "\n" + chips(null) + `\n<main>\n  ${today}\n  ${krband}\n  ${fact}\n  ${freshSec}\n  ${quiz}\n</main>\n` + footer);
+
+// ── 소개·개인정보처리방침 ──
+function docPage(path, title, desc, h1, body) {
+  out(path.slice(1) + "index.html", head({ title: `${title} | ${SITE.name}`, desc, path,
+    ld: [{ "@context": "https://schema.org", "@type": "WebPage", name: title, url: url(path), inLanguage: "ko", isPartOf: { "@type": "WebSite", name: SITE.name, url: url("/") } }] }) +
+    "\n" + header(false) + "\n" + chips(null) + `\n<main>\n  <article class="stage doc"><h1 class="ttl">${esc(h1)}</h1>\n${body}\n  </article>\n</main>\n` + footer);
+}
+const groupsTxt = G.map(([g, ids]) => `${g} ${ids.length}개`).join(", ");
+docPage("/about/", "소개", `${SITE.name}는 세계 부자, 행복한 나라, 여권 파워처럼 궁금한 순위 ${R.length}가지를 국제기구·정부·연구기관의 공식 발표 자료로 모아 시상대 모양으로 보여 주는 사이트입니다.`, "세상의 모든 순위를 소개합니다", `
+<p class="lede">세계 부자, 행복한 나라, 여권 파워, 군사력처럼 한 번쯤 궁금했던 순위를 <b>공식 발표 자료</b>로 모아 1·2·3위를 시상대 모양으로 보여 주는 곳이에요. 지금 순위는 ${R.length}가지입니다(${groupsTxt}).</p>
+<h2>어떤 순위를 고르나요?</h2>
+<ul>
+<li>많은 사람이 궁금해하고 이야기 나누기 좋은 주제를 고릅니다.</li>
+<li>믿을 만한 기관이 기준을 밝히고 발표한 자료가 있는 순위만 싣습니다. 국제기구, 정부, 연구기관, 그 자료를 전하는 주요 언론 보도를 씁니다.</li>
+<li>숫자로 비교할 수 있는 순위를 우선합니다. 숫자가 공개되지 않은 항목은 이름과 순위만 보여 드려요.</li>
+<li>한국이 순위에 들어 있으면 파란색으로 표시하고, 첫 화면 '한국은 몇 위?'에 모아 둡니다.</li>
+</ul>
+<h2>자료는 어디서 가져오고, 얼마나 자주 고치나요?</h2>
+<ul>
+<li>모든 순위 아래에 <b>출처 링크</b>를 달아 두었어요. 원래 자료를 바로 확인할 수 있습니다.</li>
+<li>순위 페이지 제목 아래의 <b>'자료 기준'</b>은 발표 기관이 자료를 내놓은 때, <b>'사이트 확인'</b>은 이 사이트에서 마지막으로 내용을 확인한 날입니다.</li>
+<li>새 발표가 나오면 확인하는 대로 고치고, 모든 순위를 한 달에 한 번 이상 다시 살펴봅니다.</li>
+<li>같은 주제라도 기관마다 기준이 달라 순위가 다를 수 있어요. 기준이 다른 자료는 순위 설명에 함께 적어 둡니다.</li>
+</ul>
+<h2>틀린 내용을 발견했다면</h2>
+<p>순위나 숫자가 틀렸거나 더 새로운 발표가 나왔다면 메일로 알려 주세요. <b>어떤 순위의 무엇이 틀렸는지</b>, 가능하면 <b>근거 자료 링크</b>를 함께 보내 주시면 확인한 뒤 바로 고치겠습니다. 다뤘으면 하는 새 순위 제안도 환영해요.</p>
+<p class="mailbox">${mail}</p>
+<p class="back"><a href="/#quiz">전체 순위 보러 가기 →</a></p>`);
+
+docPage("/privacy/", "개인정보처리방침", `${SITE.name}는 회원가입이 없고 개인정보를 직접 모으지 않습니다. 쿠키 없는 방문 통계, 글꼴, 앞으로의 광고에 대해 안내합니다.`, "개인정보처리방침", `
+<p class="lede">${SITE.name}(이하 '사이트')는 방문자의 개인정보를 소중히 여깁니다. 이 방침은 사이트가 어떤 정보를 다루는지 쉬운 말로 알려 드립니다.</p>
+<p class="eff">시행일: 2026년 12월 4일</p>
+<h2>1. 직접 모으는 개인정보는 없습니다</h2>
+<p>사이트에는 회원가입, 로그인, 댓글, 신청서가 없습니다. 이름, 연락처, 이메일 같은 개인정보를 사이트가 직접 모으거나 저장하지 않아요. '공유하기' 버튼은 휴대폰의 공유 창을 열거나 페이지 주소를 내 기기에 복사할 뿐, 어떤 정보도 사이트로 보내지 않습니다.</p>
+<h2>2. 방문 통계: Cloudflare Web Analytics</h2>
+<p>몇 명이 어떤 페이지를 봤는지 알기 위해 <a href="https://www.cloudflare.com/web-analytics/" target="_blank" rel="noopener">Cloudflare Web Analytics</a>를 씁니다. 이 도구는 <b>쿠키를 쓰지 않고</b>, 방문자를 한 사람 한 사람 추적하지 않습니다. 페이지 조회 수, 방문한 나라, 브라우저 종류, 페이지가 열린 속도처럼 <b>모두 합친 통계</b>만 집계합니다. 자세한 내용은 <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare 개인정보처리방침</a>에서 볼 수 있어요.</p>
+<h2>3. 글꼴: Google Fonts</h2>
+<p>화면 글꼴(Black Han Sans, Noto Sans KR)은 <a href="https://fonts.google.com/" target="_blank" rel="noopener">Google Fonts</a>에서 불러옵니다. 이때 브라우저가 구글 서버에 접속하므로 접속 IP 주소와 브라우저 정보가 구글에 전달될 수 있습니다. 구글은 글꼴을 전달하는 데 이 정보를 쓰며, 자세한 내용은 <a href="https://developers.google.com/fonts/faq/privacy" target="_blank" rel="noopener">Google Fonts 개인정보 안내</a>와 <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google 개인정보처리방침</a>에 있습니다.</p>
+<h2>4. 광고 (앞으로 붙일 경우)</h2>
+<p>지금은 광고가 없습니다. 앞으로 <b>Google 애드센스</b> 광고를 붙이면, 구글과 그 협력 업체가 <b>광고 쿠키</b>를 써서 이 사이트와 다른 사이트 방문 기록을 바탕으로 광고를 보여 줄 수 있습니다.</p>
+<ul>
+<li>맞춤 광고는 <a href="https://adssettings.google.com/" target="_blank" rel="noopener">구글 광고 설정</a>에서 끌 수 있어요.</li>
+<li>구글이 광고에 쿠키를 쓰는 방식은 <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">Google 광고 정책 안내</a>에서 볼 수 있습니다.</li>
+<li>브라우저 설정에서 쿠키를 막거나 지울 수도 있습니다.</li>
+</ul>
+<p>광고를 붙이게 되면 이 방침을 먼저 고쳐 알려 드리겠습니다.</p>
+<h2>5. 다른 사이트로 가는 링크</h2>
+<p>순위마다 출처 링크가 있습니다. 링크를 눌러 이동한 사이트에서는 그 사이트의 개인정보처리방침이 적용됩니다.</p>
+<h2>6. 문의</h2>
+<p>개인정보와 관련해 궁금한 점이 있으면 메일로 연락해 주세요.</p>
+<p class="mailbox">${mail}</p>
+<h2>7. 방침이 바뀔 때</h2>
+<p>이 방침을 고치면 이 페이지에 바뀐 내용과 새 시행일을 적어 알려 드립니다.</p>`);
 
 // ── 404 ──
 out("404.html", head({ title: `찾는 페이지가 없어요 | ${SITE.name}`, desc: homeDesc, path: "/", noindex: true }) + "\n" + header(false) + "\n" + chips(null) +
@@ -225,8 +315,10 @@ out("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>${url("/")}</loc><lastmod>${newest}</lastmod><priority>1.0</priority></url>
 ${ORDER.map(id => `  <url><loc>${url(`/${id}/`)}</loc><lastmod>${isoDate(byId[id].updated)}</lastmod><priority>0.8</priority></url>`).join("\n")}
+  <url><loc>${url("/about/")}</loc><lastmod>${PAGES_DATE}</lastmod><priority>0.4</priority></url>
+  <url><loc>${url("/privacy/")}</loc><lastmod>${PAGES_DATE}</lastmod><priority>0.3</priority></url>
 </urlset>
 `);
 out("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${url("/sitemap.xml")}\n`);
 
-console.log(`만듦: index.html(오늘의 순위 ${byId[todayId].tab}), 404.html, 순위 페이지 ${R.length}개, 썸네일 ${R.length + 1}장, sitemap.xml, robots.txt · 알고 계셨어요 문장 ${facts.length}개`);
+console.log(`만듦: index.html(오늘의 순위 ${byId[todayId].tab}), 순위 페이지 ${R.length}개, about/, privacy/, 404.html, 썸네일 ${R.length + 1}장, sitemap.xml, robots.txt · 알고 계셨어요 문장 ${facts.length}개`);
