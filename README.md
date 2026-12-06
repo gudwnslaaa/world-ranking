@@ -31,3 +31,24 @@
 
 ## 방문 통계
 Cloudflare 대시보드 → Web Analytics → world-ranking.gudwnslaaa.workers.dev
+
+## 나라별 페이지·검색 (2026.12.7)
+- `data.js` 순위마다 `country`(항목별 나라 코드, 도시·회사·사람은 소속 나라)를 넣으면 검색과 `/country/<코드>/` 페이지에 쓰입니다.
+- 3가지 이상 순위에 든 나라만 페이지가 생깁니다. 한국 안 순위(`domestic: true`)는 나라별 집계에서 빠집니다.
+- 같은 등수(4번째 칸이 같은 항목)는 시상대에서 같은 높이·색으로, 목록에서는 '공동'으로 보입니다.
+
+## 순위 확인 일정
+- 순위마다 `cycle`("monthly"/"yearly")과 `nextCheck`(다음 확인일)를 둡니다. 날짜가 지나면 `/admin/`에 빨간색으로 보입니다.
+- 확인하고 나면 `updated`와 `nextCheck`를 새 날짜로 바꿔 주세요.
+
+## 해설·자주 묻는 질문 (선택)
+- 순위에 `korea`(한국이 순위 밖일 때 한 줄), `article`(해설 HTML), `faq`([["질문","답"], …])를 넣으면 순위 목록 아래에 보입니다. `faq`는 FAQPage 구조화 데이터로도 들어갑니다.
+
+## 관리 페이지 /admin/ (검색어·제안·확인 일정)
+- 검색 결과가 없던 검색어와 '이 순위가 있었으면 좋겠어요' 제안이 D1 데이터베이스 `world-ranking`에 날짜와 함께 익명으로 쌓입니다(하루 2,000개까지).
+- 비밀번호는 코드에 없고 Cloudflare 비밀 환경변수 `ADMIN_PASSWORD`로 둡니다. 설정 전까지 /admin/은 잠겨 있습니다.
+  - 설정: 프로젝트 폴더에서 `npx wrangler secret put ADMIN_PASSWORD` 실행 → 비밀번호 입력
+  - 또는 Cloudflare 대시보드 → Workers & Pages → world-ranking → 설정(Settings) → 변수 및 비밀(Variables and Secrets) → 추가 → 유형 '비밀(Secret)', 이름 `ADMIN_PASSWORD`
+  - 접속: https://world-ranking.gudwnslaaa.workers.dev/admin/ → 아이디는 아무거나, 비밀번호 입력
+- 내 컴퓨터에서 미리 보기: `.dev.vars` 파일에 `ADMIN_PASSWORD=아무거나` (이 파일은 git에 안 올라감), `npx wrangler d1 migrations apply world-ranking --local` 후 `npx wrangler dev`
+- 표 구조를 바꾸면 `migrations/`에 새 SQL 파일을 넣고 `npx wrangler d1 migrations apply world-ranking --remote`

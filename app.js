@@ -19,40 +19,62 @@
     location.href = "/" + pool[Math.floor(Math.random() * pool.length)] + "/";
   });
 
-  // ── 첫 화면: 검색 (순위 제목·탭 이름·1~3위 이름) ──
+  // ── 첫 화면: 검색 (모든 순위 제목·탭 이름 + 모든 항목의 이름·부가설명, 나라 이름이면 나라별 페이지 먼저) ──
   const sq = $("sq"), sres = $("sres"), sidx = $("sidx");
   if (sq && sidx) {
-    const { email, list } = JSON.parse(sidx.textContent);
+    const X = JSON.parse(sidx.textContent);
     const norm = s => String(s).toLowerCase().replace(/\s+/g, "");
-    const rows = list.map(x => ({ ...x, all: norm([x.t, x.b, ...x.n].join("|")) }));
+    const R = X.r.map(([id, t, b]) => ({ id, t, b, all: norm(t + "|" + b) }));
+    const I = X.i.map(([k, n, sub, rk, tie]) => ({ r: R[k], n, sub, rk, tie, nn: norm(n), all: norm(n + "|" + sub) }));
+    const C = X.c.map(([code, n, cnt, full]) => ({ code, n, cnt, keys: [norm(n), norm(full)] }));
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const row = (href, b, span, cls) => { const li = el("li", cls), a = el("a"); a.href = href; a.append(el("b", "", b), el("span", "", span)); li.append(a); return li; };
+    const logged = new Set(); let timer;
+    const logMiss = q => { if (q.length < 2 || logged.has(q)) return; logged.add(q); fetch("/api/miss", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q }), keepalive: true }).catch(() => {}); };
+    const suggestBox = q => {
+      const box = el("div", "none");
+      const p = el("p", "", "찾는 순위가 없어요. ");
+      const btn = el("button", "sugbtn", "이 순위가 있었으면 좋겠어요"); btn.type = "button";
+      p.append(btn); box.append(p);
+      const mail = el("p", "mailnote", "메일 제보: "); const a = el("a", "", X.email); a.href = "mailto:" + X.email; mail.append(a); box.append(mail);
+      btn.addEventListener("click", () => {
+        const f = el("form", "sugform"); f.noValidate = true;
+        const lab = el("label", "sr", "보고 싶은 순위 한 줄"); lab.htmlFor = "sugt";
+        const inp = el("input"); inp.id = "sugt"; inp.maxLength = 100; inp.value = q; inp.placeholder = "예: 커피 많이 마시는 나라 (개인정보는 적지 마세요)"; inp.autocomplete = "off";
+        const go = el("button", "", "보내기"); go.type = "submit";
+        f.append(lab, inp, go); btn.replaceWith(f); inp.focus();
+        f.addEventListener("submit", async e => {
+          e.preventDefault(); const text = inp.value.trim(); if (text.length < 2) { inp.focus(); return; }
+          go.disabled = true;
+          let ok = false; try { const r = await fetch("/api/suggest", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, q }) }); const j = await r.json(); ok = j.ok; if (j.error === "personal") { f.after(el("p", "err", "이메일·전화번호 같은 개인정보는 빼고 적어 주세요.")); go.disabled = false; return; } } catch {}
+          f.replaceWith(el("p", "thanks", ok ? "고마워요! 잘 받았어요." : "지금은 보내지 못했어요. 메일로 알려 주세요."));
+        });
+      });
+      return box;
+    };
     const run = () => {
-      const q = norm(sq.value);
-      sres.replaceChildren();
+      const raw = sq.value.trim(), q = norm(raw);
+      clearTimeout(timer); sres.replaceChildren();
       if (!q) { sres.hidden = true; return; }
-      const hit = rows.filter(x => x.all.includes(q));
-      if (!hit.length) {
-        const p = el("p", "none", "찾는 순위가 없어요. 제보해 주세요 ");
-        const a = el("a", "", email); a.href = "mailto:" + email; p.append(a);
-        sres.append(p);
-      } else {
-        const ul = el("ul");
-        for (const x of hit.slice(0, 8)) {
-          const li = el("li"), a = el("a"); a.href = "/" + x.id + "/";
-          const who = x.n.find(n => norm(n).includes(q));
-          a.append(el("b", "", x.t), el("span", "", who ? `${x.b} · ${who}` : `${x.b} · 1위 ${x.n[0]}`));
-          li.append(a); ul.append(li);
-        }
-        sres.append(ul);
-      }
+      const ul = el("ul");
+      // 1) 나라 이름 → 나라별 페이지
+      for (const c of C.filter(c => c.keys.some(k => k.includes(q))).slice(0, 2)) ul.append(row("/country/" + c.code + "/", c.n + " — 순위 " + c.cnt + "가지 모아 보기", "나라별 순위 모음 →", "cty"));
+      // 2) 순위 제목·탭
+      for (const r of R.filter(r => r.all.includes(q)).slice(0, 4)) ul.append(row("/" + r.id + "/", r.t, r.b));
+      // 3) 항목 (이름이 맞는 것 먼저, 등수 순)
+      const hit = I.filter(x => x.all.includes(q)).sort((a, b) => (b.nn.includes(q) - a.nn.includes(q)) || (Number(a.rk) - Number(b.rk)));
+      for (const x of hit.slice(0, 12)) ul.append(row("/" + x.r.id + "/", x.n + " — " + x.r.b + " " + (x.tie ? "공동 " : "") + x.rk + "위", x.sub ? x.sub + " · " + x.r.t : x.r.t));
+      if (ul.children.length) sres.append(ul);
+      else { sres.append(suggestBox(raw)); timer = setTimeout(() => logMiss(raw), 1500); }
       sres.hidden = false;
     };
     sq.addEventListener("input", run);
     sq.addEventListener("keydown", e => {
-      if (e.key === "Enter") { const a = sres.querySelector("a"); if (a) location.href = a.href; }
+      if (e.key === "Enter") { const a = sres.querySelector("li a"); if (a) location.href = a.href; else if (sq.value.trim()) { clearTimeout(timer); logMiss(sq.value.trim()); } }
       if (e.key === "Escape") { sq.value = ""; run(); }
     });
-    document.addEventListener("click", e => { if (!e.target.closest(".search")) sres.hidden = true; });
+    // (누른 버튼이 바로 사라져도 알 수 있게 composedPath 로 확인)
+    document.addEventListener("click", e => { if (!e.composedPath().some(n => n.classList && n.classList.contains("search"))) sres.hidden = true; });
     sq.addEventListener("focus", () => { if (sq.value) run(); });
   }
 
@@ -61,7 +83,7 @@
     const shown = [...btn.parentElement.querySelectorAll(".qcard[hidden]")];
     for (const c of shown) c.hidden = false;
     btn.remove();
-    if (focus && shown[0]) shown[0].querySelector(".qf").focus({ preventScroll: true });
+    if (focus && shown[0]) shown[0].querySelector(".qf button").focus({ preventScroll: true });
   };
   document.addEventListener("click", e => { const b = e.target.closest(".qmore"); if (b) openGroup(b, true); });
   const openAll = () => { if (location.hash === "#quiz") for (const b of document.querySelectorAll(".qmore")) openGroup(b); };
@@ -113,29 +135,80 @@
     run();
   }
 
-  // ── 첫 화면: 퀴즈 카드 뒤집기 ──
-  const flip = (c, on) => {
+  // ── 첫 화면: 퀴즈 (알았다/몰랐다 → 정답, 점수는 이 기기 localStorage 에만) ──
+  const KEY = "wr-quiz-v1";
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+  let ans = load();
+  const saveAns = () => { try { localStorage.setItem(KEY, JSON.stringify(ans)); } catch {} };
+  const flip = (c, on, focus = true) => {
     c.classList.toggle("on", on);
     const f = c.querySelector(".qf"), b = c.querySelector(".qb");
-    f.setAttribute("aria-expanded", on); f.inert = on; b.inert = !on;
-    (on ? b.querySelector("a") : f).focus({ preventScroll: true });
+    f.inert = on; b.inert = !on;
+    if (focus) (on ? b.querySelector("a") : f.querySelector("button")).focus({ preventScroll: true });
   };
+  const mark = c => {
+    const a = ans[c.dataset.id], m = c.querySelector(".qmark");
+    c.classList.toggle("done", a != null);
+    m.textContent = a == null ? "" : a ? "✓ 알았어요" : "몰랐어요";
+    for (const b of c.querySelectorAll(".qa button")) b.setAttribute("aria-pressed", String(a != null && String(a) === b.dataset.a));
+  };
+  const qs = $("qscore");
+  const tiers = $("qtiers") ? JSON.parse($("qtiers").textContent) : [];
+  const total = qs ? Number(qs.dataset.total) : 0;
+  const tierOf = k => { let t = 0; tiers.forEach((x, i) => { if (k / total >= x.min) t = i; }); return t; };
+  const score = () => {
+    if (!qs) return;
+    const ids = [...document.querySelectorAll(".qcard")].map(c => c.dataset.id);
+    const done = ids.filter(id => ans[id] != null).length, know = ids.filter(id => ans[id] === 1).length;
+    $("qknow").textContent = know; $("qdone").textContent = "· " + done + "문제 풀었어요";
+    $("qbar").style.width = (100 * done / total) + "%"; $("qbarK").style.width = (100 * know / total) + "%";
+    qs.querySelector("[role=progressbar]").setAttribute("aria-valuenow", done);
+    const res = $("qresult");
+    if (done === total) {
+      const k = tierOf(know), t = tiers[k];
+      $("qtier").textContent = t.title; $("qline").textContent = total + "문제 중 " + know + "개 알고 있었어요. " + t.line + ".";
+      res.dataset.tier = k + 1; res.dataset.know = know; res.hidden = false;
+    } else res.hidden = true;
+  };
+  for (const c of document.querySelectorAll(".qcard")) mark(c);
+  score();
   document.addEventListener("click", e => {
     const c = e.target.closest(".qcard");
     if (!c) return;
-    if (e.target.closest(".qf")) flip(c, true);
-    else if (e.target.closest(".qback") || (e.target.closest(".qb") && !e.target.closest("a"))) flip(c, false);
+    const a = e.target.closest(".qa button");
+    if (a) {
+      const first = ans[c.dataset.id] == null;
+      ans[c.dataset.id] = Number(a.dataset.a); saveAns(); mark(c); score(); flip(c, true);
+      if (first && !$("qresult").hidden) $("qresult").scrollIntoView({ behavior: still.matches ? "auto" : "smooth", block: "center" });
+    } else if (e.target.closest(".qback") || (e.target.closest(".qb") && !e.target.closest("a"))) flip(c, false);
   });
-
-  // ── 순위 페이지: 공유하기 (휴대폰은 공유 창, 안 되면 링크 복사) ──
-  const sh = $("share");
-  if (sh) sh.addEventListener("click", async () => {
-    const link = location.origin + location.pathname, title = sh.dataset.title + " | " + document.title.split(" | ").pop();
+  const qa = $("qagain");
+  if (qa) qa.addEventListener("click", () => {
+    ans = {}; saveAns();
+    for (const c of document.querySelectorAll(".qcard")) { mark(c); flip(c, false, false); }
+    score(); $("quiz").scrollIntoView({ behavior: still.matches ? "auto" : "smooth" });
+  });
+  const shareLink = async (link, title, text) => {
     if (navigator.share && matchMedia("(pointer: coarse)").matches) {
-      try { await navigator.share({ title, url: link }); return; } catch (e) { if (e.name === "AbortError") return; }
+      try { await navigator.share({ title, text, url: link }); return; } catch (e) { if (e.name === "AbortError") return; }
     }
     try { await navigator.clipboard.writeText(link); }
     catch { const t = document.createElement("textarea"); t.value = link; t.style.position = "fixed"; t.style.opacity = "0"; document.body.append(t); t.select(); document.execCommand("copy"); t.remove(); }
     toast("링크가 복사됐어요");
+  };
+  const qsh = $("qshare");
+  if (qsh) qsh.addEventListener("click", () => {
+    const r = $("qresult"), t = tiers[r.dataset.tier - 1];
+    shareLink(location.origin + "/quiz/" + r.dataset.tier + "/?s=" + r.dataset.know, "순위 퀴즈 결과 | 세상의 모든 순위", "순위 퀴즈 " + total + "문제 중 " + r.dataset.know + "개 알았어요! 나는 '" + t.title + "'");
+  });
+  // 퀴즈 결과 공유 페이지: 주소의 ?s=점수 를 보여 줌
+  const ql = $("qland");
+  if (ql) { const s = Number(new URLSearchParams(location.search).get("s")); if (Number.isInteger(s) && s >= Number(ql.dataset.lo) && s <= Number(ql.dataset.hi)) $("qlandScore").textContent = "친구는 " + ql.dataset.total + "문제 중 " + s + "개를 알고 있었어요. 나는 몇 개나 알까요?"; }
+
+  // ── 순위 페이지: 공유하기 (휴대폰은 공유 창, 안 되면 링크 복사) ──
+  const sh = $("share");
+  if (sh) sh.addEventListener("click", () => {
+    const title = sh.dataset.title + " | " + document.title.split(" | ").pop();
+    shareLink(location.origin + location.pathname, title);
   });
 })();

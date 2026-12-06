@@ -1,0 +1,242 @@
+[
+ {
+  "id": "rich",
+  "title": "세계 부자 순위",
+  "cycle": "monthly",
+  "nextCheck": "2027-01-03",
+  "updated": "2026-12-03",
+  "asof": "2026년 12월 1일 집계"
+ },
+ {
+  "id": "ai-jobs",
+  "title": "AI가 가장 많이 바꿀 직업",
+  "cycle": "yearly",
+  "nextCheck": "2027-07-01",
+  "updated": "2026-12-03",
+  "asof": "2025년 7월 발표"
+ },
+ {
+  "id": "phone",
+  "title": "스마트폰 많이 판 회사",
+  "cycle": "monthly",
+  "nextCheck": "2027-01-03",
+  "updated": "2026-12-03",
+  "asof": "2026년 10월 발표"
+ },
+ {
+  "id": "pricey",
+  "title": "물가가 가장 비싼 도시",
+  "cycle": "yearly",
+  "nextCheck": "2027-01-15",
+  "updated": "2026-12-03",
+  "asof": "2026년 발표"
+ },
+ {
+  "id": "korea-rich",
+  "title": "한국 부자 순위",
+  "cycle": "monthly",
+  "nextCheck": "2027-01-04",
+  "updated": "2026-12-04",
+  "asof": "2026년 4월 발표"
+ },
+ {
+  "id": "salary",
+  "title": "직원 연봉이 가장 높은 대기업",
+  "cycle": "yearly",
+  "nextCheck": "2027-03-25",
+  "updated": "2026-12-04",
+  "asof": "2026년 3월 발표"
+ },
+ {
+  "id": "gdp",
+  "title": "경제 규모가 큰 나라 (GDP)",
+  "cycle": "yearly",
+  "nextCheck": "2027-04-20",
+  "updated": "2026-12-04",
+  "asof": "2026년 10월 발표"
+ },
+ {
+  "id": "chicken",
+  "title": "매출이 가장 큰 치킨 브랜드",
+  "cycle": "yearly",
+  "nextCheck": "2027-04-20",
+  "updated": "2026-12-04",
+  "asof": "2026년 4월 발표"
+ },
+ {
+  "id": "happy",
+  "title": "행복지수 높은 나라",
+  "cycle": "yearly",
+  "nextCheck": "2027-03-20",
+  "updated": "2026-12-03",
+  "asof": "2026년 3월 발표"
+ },
+ {
+  "id": "life",
+  "title": "기대수명이 긴 나라",
+  "cycle": "yearly",
+  "nextCheck": "2027-07-15",
+  "updated": "2026-12-03",
+  "asof": "2024년 7월 발표(유엔 전망)"
+ },
+ {
+  "id": "passport",
+  "title": "가장 강한 여권",
+  "cycle": "yearly",
+  "nextCheck": "2027-01-15",
+  "updated": "2026-12-03",
+  "asof": "2026년 10월 발표"
+ },
+ {
+  "id": "military",
+  "title": "군사력 센 나라",
+  "cycle": "yearly",
+  "nextCheck": "2027-01-20",
+  "updated": "2026-12-03",
+  "asof": "2026년 발표"
+ },
+ {
+  "id": "pop",
+  "title": "인구 많은 나라",
+  "cycle": "yearly",
+  "nextCheck": "2027-07-15",
+  "updated": "2026-12-03",
+  "asof": "2024년 7월 발표(유엔 전망)"
+ },
+ {
+  "id": "area",
+  "title": "땅이 가장 넓은 나라",
+  "cycle": "yearly",
+  "nextCheck": "2027-12-03",
+  "updated": "2026-12-03",
+  "asof": "2026년 12월 확인"
+ },
+ {
+  "id": "tour",
+  "title": "관광객이 가장 많이 찾는 나라",
+  "cycle": "yearly",
+  "nextCheck": "2027-06-01",
+  "updated": "2026-12-03",
+  "asof": "2025년 발표(2024년 집계)"
+ },
+ {
+  "id": "city",
+  "title": "살기 좋은 도시",
+  "cycle": "yearly",
+  "nextCheck": "2027-07-01",
+  "updated": "2026-12-03",
+  "asof": "2026년 7월 발표"
+ },
+ {
+  "id": "student-city",
+  "title": "유학생이 살기 좋은 도시",
+  "cycle": "yearly",
+  "nextCheck": "2027-07-25",
+  "updated": "2026-12-03",
+  "asof": "2026년 7월 발표"
+ },
+ {
+  "id": "univ",
+  "title": "세계 대학 순위",
+  "cycle": "yearly",
+  "nextCheck": "2027-06-20",
+  "updated": "2026-12-03",
+  "asof": "2026년 6월 발표"
+ },
+ {
+  "id": "airport",
+  "title": "해외 여행객이 가장 많은 공항",
+  "cycle": "yearly",
+  "nextCheck": "2027-04-01",
+  "updated": "2026-12-04",
+  "asof": "2026년 발표(2025년 집계)"
+ },
+ {
+  "id": "nobel",
+  "title": "노벨상 수상자가 가장 많은 나라",
+  "cycle": "yearly",
+  "nextCheck": "2027-10-15",
+  "updated": "2026-12-04",
+  "asof": "2026년 10월 확인"
+ },
+ {
+  "id": "bite",
+  "title": "무는 힘이 센 동물",
+  "cycle": "yearly",
+  "nextCheck": "2027-12-03",
+  "updated": "2026-12-03",
+  "asof": "2026년 12월 확인"
+ },
+ {
+  "id": "fast",
+  "title": "가장 빠른 동물",
+  "cycle": "yearly",
+  "nextCheck": "2027-12-03",
+  "updated": "2026-12-03",
+  "asof": "2026년 12월 확인"
+ },
+ {
+  "id": "mountain",
+  "title": "세계에서 가장 높은 산",
+  "cycle": "yearly",
+  "nextCheck": "2027-12-03",
+  "updated": "2026-12-03",
+  "asof": "2026년 12월 확인"
+ },
+ {
+  "id": "tower",
+  "title": "세계에서 가장 높은 건물",
+  "cycle": "yearly",
+  "nextCheck": "2027-12-03",
+  "updated": "2026-12-03",
+  "asof": "2026년 12월 확인"
+ },
+ {
+  "id": "deadly",
+  "title": "사람을 가장 많이 죽게 하는 동물",
+  "cycle": "yearly",
+  "nextCheck": "2027-03-15",
+  "updated": "2026-12-04",
+  "asof": "2026년 3월 확인"
+ },
+ {
+  "id": "river",
+  "title": "세계에서 가장 긴 강",
+  "cycle": "yearly",
+  "nextCheck": "2027-12-03",
+  "updated": "2026-12-04",
+  "asof": "2026년 12월 확인"
+ },
+ {
+  "id": "youtube",
+  "title": "구독자 가장 많은 유튜브 채널",
+  "cycle": "monthly",
+  "nextCheck": "2027-01-03",
+  "updated": "2026-12-03",
+  "asof": "2026년 11월 20일 집계"
+ },
+ {
+  "id": "netflix",
+  "title": "넷플릭스에서 가장 많이 본 비영어 드라마",
+  "cycle": "yearly",
+  "nextCheck": "2027-06-01",
+  "updated": "2026-12-03",
+  "asof": "2026년 9월 확인"
+ },
+ {
+  "id": "fifa",
+  "title": "축구 국가대표 FIFA 랭킹",
+  "cycle": "monthly",
+  "nextCheck": "2026-12-17",
+  "updated": "2026-12-03",
+  "asof": "2026년 11월 발표"
+ },
+ {
+  "id": "beer",
+  "title": "맥주를 가장 많이 마시는 나라",
+  "cycle": "yearly",
+  "nextCheck": "2026-12-25",
+  "updated": "2026-12-04",
+  "asof": "2025년 12월 발표"
+ }
+]
