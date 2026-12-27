@@ -17,6 +17,8 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "world-ranking", "database_id": "a7b94ae5-94ce-46c1-a977-01d9e814cb54", "migrations_dir": "migrations" }
   ],
+  // '놀라워요 / 알고 있었어요' 숫자 (worker/index.js 가 하루 100번까지만 씀 — KV 쓰기 한도는 계정 전체 공용)
+  "kv_namespaces": [{ "binding": "REACT", "id": "6646d1f8224d49a3958d3c799a2fb01b" }],
   // 관리 페이지 비밀번호는 코드에 쓰지 않고 비밀 환경변수로: npx wrangler secret put ADMIN_PASSWORD
   "workers_dev": true,
   "preview_urls": false

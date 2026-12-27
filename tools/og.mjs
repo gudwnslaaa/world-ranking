@@ -16,10 +16,11 @@ export function ogPng({ kicker, title, spots }) {
   title = fix(title);
   const ts = fit(title, 72, 1020);
   const base = 548, W = 250, G = 14, cx = 600;
-  const lay = [ // 화면 배치: 2위 | 1위 | 3위
-    { s: spots[1], x: cx - W / 2 - G - W, h: 140, fill: C.silver },
-    { s: spots[0], x: cx - W / 2, h: 196, fill: C.gold },
-    { s: spots[2], x: cx + W / 2 + G, h: 104, fill: C.bronze },
+  const lv = s => { const n = s ? Number(s.rank) : 3; return n === 1 ? { h: 196, fill: C.gold } : n === 2 ? { h: 140, fill: C.silver } : { h: 104, fill: C.bronze }; };
+  const lay = [ // 화면 배치: 2위 | 1위 | 3위 (공동 등수는 같은 높이·색)
+    { s: spots[1], x: cx - W / 2 - G - W, ...lv(spots[1]) },
+    { s: spots[0], x: cx - W / 2, ...lv(spots[0]) },
+    { s: spots[2], x: cx + W / 2 + G, ...lv(spots[2]) },
   ];
   const blocks = lay.map(({ s, x, h, fill }) => {
     if (!s) return "";
@@ -38,4 +39,11 @@ ${blocks}
 <rect x="${cx - 410}" y="${base}" width="820" height="16" rx="4" fill="${C.ink}"/>
 </svg>`;
   return new Resvg(svg, { fitTo: { mode: "original" }, font: { fontFiles: [FONT], loadSystemFonts: false, defaultFontFamily: "Black Han Sans" } }).render().asPng();
+}
+
+/** 앱 아이콘 (시상대 모양). pad = 가장자리 여백 비율 (maskable 은 넉넉하게) */
+export function iconPng(size, pad = 0.12) {
+  const s = 64 / (1 - 2 * pad), m = (s - 64) / 2;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${s} ${s}"><rect width="${s}" height="${s}" fill="#fff"/><g transform="translate(${m} ${m - 3})"><rect x="4" y="30" width="18" height="30" rx="3" fill="${C.silver}"/><rect x="23" y="14" width="18" height="46" rx="3" fill="${C.gold}"/><rect x="42" y="38" width="18" height="22" rx="3" fill="${C.bronze}"/><rect x="2" y="58" width="60" height="5" rx="1.500" fill="${C.ink}"/><text x="32" y="40" font-family="Black Han Sans" font-size="24" fill="#fff" text-anchor="middle">1</text></g></svg>`;
+  return new Resvg(svg, { fitTo: { mode: "width", value: size }, font: { fontFiles: [FONT], loadSystemFonts: false, defaultFontFamily: "Black Han Sans" } }).render().asPng();
 }

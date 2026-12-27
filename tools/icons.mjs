@@ -1,5 +1,13 @@
 // 퀴즈 카드용 단순 선 아이콘 (24×24, 선 굵기 1.8, 색은 currentColor). 이모지 대신 사용
 const P = {
+  home: '<path d="M3.5 11L12 4l8.5 7M6 9.5V20h12V9.5M10 20v-5.5h4V20"/>',
+  grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+  game: '<path d="M7.5 7h9a5 5 0 0 1 5 5.2l-.3 3.6a2.6 2.6 0 0 1-4.6 1.4L15 15.500H9l-1.600 1.700a2.600 2.600 0 0 1-4.600-1.400l-.3-3.600A5 5 0 0 1 7.500 7z"/><path d="M8 9.800v3.400M6.300 11.500h3.400M15.500 10.500h.01M17.500 12.500h.01"/>',
+  flag: '<path d="M5 21V4M5 4.500c4-2 7 2 14 0v9.500c-7 2-10-2-14 0"/>',
+  sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  share: '<path d="M12 15V3.500M8 7l4-3.500L16 7M6 11H5v9.500h14V11h-1"/>',
+  image: '<rect x="3.500" y="4.500" width="17" height="15" rx="2"/><circle cx="9" cy="9.500" r="1.500"/><path d="M4 17l5-4.500 3.500 3 3-2.500 5 4"/>',
+  cards: '<rect x="7" y="3.500" width="10" height="17" rx="2"/><path d="M3.500 6.500v11M20.500 6.500v11"/>',
   won: '<circle cx="12" cy="12" r="9"/><path d="M8 8.5l1.8 7 2.2-5 2.2 5 1.8-7M7.5 12h9"/>',
   chart: '<path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/>',
   briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/>',

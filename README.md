@@ -1,19 +1,19 @@
 # 세상의 모든 순위
 
-세계 부자, 행복한 나라, 여권 파워 등 순위 21가지를 시상대 모양으로 보여 주는 정적 사이트.
+세계 부자, 행복한 나라, 여권 파워 등 순위 30가지를 시상대 모양으로 보여 주는 정적 사이트.
 
 - 주소: https://world-ranking.gudwnslaaa.workers.dev
 - 배포: Cloudflare Workers 정적 자산(스크립트 없음). GitHub main에 푸시하면 Workers Builds가 `npm run build` → `npx wrangler deploy` 로 자동 배포 (대시보드 world-ranking → 설정 → 빌드에서 연결됨, 수동: `npm run deploy`)
 
 ## 구조
 - `/about/`(소개), `/privacy/`(개인정보처리방침) — `tools/build.mjs` 의 `docPage` 부분에서 문구 수정
-- `tools/icons.mjs` — 퀴즈 카드 선 아이콘 (새 순위를 넣으면 `MAP` 에 id → 아이콘 추가)
+- `tools/icons.mjs` — 선 아이콘 (새 순위를 넣으면 `MAP` 에 id → 아이콘 추가)
 - `config.js` — **사이트 설정 한 곳**: 주소, 문의 메일, 구글·네이버 인증 코드, Cloudflare Web Analytics 토큰
 - `data.js` — **순위 데이터** (숫자·문구, 퀴즈 질문 `quiz`, 사이트 확인 날짜 `updated`, 자료 기준 `asof`(예: "2026년 4월 발표", 페이지 제목 괄호에도 쓰임), 추가된 날 `added`(첫 화면 "새로 들어온 순위"), "왜 N위일까?" 설명 `WHY`, 페이지 제목 `SEO`)
 - `tools/build.mjs` — 위 두 파일로 아래 파일을 만듦 (직접 고치지 말 것)
-  - `index.html` 첫 화면(오늘의 순위·한국은 몇 위?·알고 계셨어요?·퀴즈 카드), `<순위id>/index.html` 순위별 페이지 21개, `404.html`, `sitemap.xml`, `robots.txt`
+  - `index.html` 첫 화면, `<순위id>/index.html` 순위별 페이지 30개, `404.html`, `sitemap.xml`, `robots.txt`
   - `og/<순위id>.png` 공유 썸네일 1200×630 (`tools/og.mjs`, 글꼴 `tools/fonts/BlackHanSans-Regular.ttf` · OFL)
-- `site.css` 공용 스타일, `app.js` 화면 동작(오늘의 순위 고르기, 퀴즈 뒤집기, 공유, 말풍선 등)
+- `site.css` 공용 스타일, `app.js` 공통 동작(검색·보기 설정·저장·넘겨보기 등), `games.js` 퀴즈·대결, `card.js` 이미지 저장(1080×1350)
 
 ## 숫자 고치기
 1. `data.js` 에서 값 수정 (GitHub 웹에서 연필 아이콘으로 고쳐도 됨)
@@ -27,7 +27,7 @@
 `config.js` 의 `SITE.origin` 을 새 주소로 바꾸고, `wrangler.jsonc` 에 routes 추가.
 
 ## 오늘의 순위
-한국 날짜 기준 하루마다 21개 중 하나가 정해집니다(같은 날엔 누구에게나 같은 순위). 순위 개수만큼의 날(지금 30일)이면 모든 순위가 한 번씩 나옵니다.
+한국 날짜 기준 하루마다 30개 중 하나가 정해집니다(같은 날엔 누구에게나 같은 순위). 순위 개수만큼의 날(지금 30일)이면 모든 순위가 한 번씩 나옵니다.
 
 ## 방문 통계
 Cloudflare 대시보드 → Web Analytics → world-ranking.gudwnslaaa.workers.dev
@@ -52,3 +52,11 @@ Cloudflare 대시보드 → Web Analytics → world-ranking.gudwnslaaa.workers.d
   - 접속: https://world-ranking.gudwnslaaa.workers.dev/admin/ → 아이디는 아무거나, 비밀번호 입력
 - 내 컴퓨터에서 미리 보기: `.dev.vars` 파일에 `ADMIN_PASSWORD=아무거나` (이 파일은 git에 안 올라감), `npx wrangler d1 migrations apply world-ranking --local` 후 `npx wrangler dev`
 - 표 구조를 바꾸면 `migrations/`에 새 SQL 파일을 넣고 `npx wrangler d1 migrations apply world-ranking --remote`
+
+## 앱처럼 쓰기 (2026.12.27)
+- 메뉴 5개(홈·둘러보기·게임·한국·내 목록)는 `tools/build.mjs` 의 `TABS`. 휴대폰은 아래 탭바, PC는 머리에 보입니다.
+- '많이 찾는 검색어'는 `config.js` 의 `SITE.popular` 에서 직접 고릅니다.
+- 저장한 순위·최근 본 순위·최근 검색어·게임 기록·보기 설정은 방문자 기기(localStorage)에만 있습니다.
+- `data.json`(검색·게임·넘겨보기용)과 `sw.js`(오프라인용, 원본 `tools/sw.js`), `manifest.json`, `icons/` 는 빌드가 만듭니다.
+- '놀라워요 / 알고 있었어요' 숫자는 KV `world-ranking-react` 의 `counts` 하나에 모입니다. KV 쓰기 무료 한도(하루 1,000번)는 계정의 모든 사이트가 함께 쓰므로 이 사이트는 하루 100번까지만 저장합니다(`worker/index.js` 의 `REACT_CAP`).
+- '가장 놀라운 순위 TOP5'는 '놀라워요'를 받은 순위가 3개 이상일 때부터 보입니다.

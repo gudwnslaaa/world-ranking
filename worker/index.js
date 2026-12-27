@@ -1,11 +1,17 @@
 // 세상의 모든 순위 — Worker (페이지는 정적 파일, 아래 주소만 이 코드가 처리)
 //   POST /api/miss     { q }     검색 결과가 없던 검색어 기록 (익명, 날짜만)
 //   POST /api/suggest  { text }  '이 순위가 있었으면 좋겠어요' 한 줄 제안
+//   POST /api/react    { id, k } '놀라워요(wow) / 알고 있었어요(knew)' 숫자 +1 (KV, 누가 눌렀는지는 저장 안 함)
+//   GET  /api/react              순위별 숫자 { id: [놀라워요, 알고 있었어요] } → 홈 '가장 놀라운 순위 TOP5'
 //   GET  /admin/                 관리 페이지 (비밀번호: 환경변수 ADMIN_PASSWORD)
 // 저장소: D1 데이터베이스 (wrangler.jsonc 의 DB). IP·기기 정보는 저장하지 않음.
 import RANKINGS from "./rankings.json";
 
 const DAILY_CAP = 2000; // 하루 저장 한도 (D1 무료 한도를 지키려고, 넘으면 조용히 무시)
+// KV 무료 쓰기 한도(하루 1,000번)는 계정의 모든 사이트가 함께 씀 → 이 사이트는 하루 100번까지만
+const REACT_CAP = 100;
+const IDS = new Set(RANKINGS.map(r => r.id));
+let seen = { t: 0, c: {} }; // KV 읽기를 아끼려고 10분 동안 기억
 const kstDay = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 const js = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -19,12 +25,31 @@ async function readBody(req) {
   try { return await req.json(); } catch { return null; }
 }
 // 하루 한도: 날짜별 카운터를 하나 올리고, 한도를 넘었으면 false
-async function underCap(db, day) {
+async function underCap(db, day, cap = DAILY_CAP) {
   const row = await db.prepare("INSERT INTO daily (day, n) VALUES (?1, 1) ON CONFLICT(day) DO UPDATE SET n = n + 1 RETURNING n").bind(day).first();
-  return row && row.n <= DAILY_CAP;
+  return row && row.n <= cap;
 }
 
+// 반응 숫자: KV 의 "counts" 하나에 순위별 [놀라워요, 알고 있었어요]
+async function react(req, env) {
+  if (!env.REACT) return js({ ok: false }, 503);
+  if (req.method === "GET") {
+    if (Date.now() - seen.t > 600e3) seen = { t: Date.now(), c: (await env.REACT.get("counts", "json")) || {} };
+    return new Response(JSON.stringify(seen.c), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=600" } });
+  }
+  const o = req.headers.get("origin");
+  if (o && o !== new URL(req.url).origin) return js({ ok: false }, 403);
+  const b = await readBody(req);
+  if (!b || !IDS.has(b.id) || !["wow", "knew"].includes(b.k)) return js({ ok: false }, 400);
+  if (!env.DB || !(await underCap(env.DB, "react:" + kstDay(), REACT_CAP))) return js({ ok: false, error: "full" }, 429);
+  const c = (await env.REACT.get("counts", "json")) || {}, n = c[b.id] || [0, 0];
+  n[b.k === "wow" ? 0 : 1]++; c[b.id] = n;
+  await env.REACT.put("counts", JSON.stringify(c));
+  seen = { t: Date.now(), c };
+  return js({ ok: true, n });
+}
 async function api(req, env, path) {
+  if (path === "/api/react") return react(req, env);
   if (!env.DB) return js({ ok: false, error: "no-db" }, 503);
   const body = await readBody(req);
   if (!body) return js({ ok: false }, 400);
@@ -66,7 +91,7 @@ async function admin(req, env) {
   if (env.DB) {
     top = (await env.DB.prepare("SELECT q, COUNT(*) AS n, MAX(day) AS last FROM misses GROUP BY q ORDER BY n DESC, last DESC LIMIT 200").all()).results;
     sug = (await env.DB.prepare("SELECT text, q, day FROM suggestions ORDER BY id DESC LIMIT 200").all()).results;
-    days = (await env.DB.prepare("SELECT day, n FROM daily ORDER BY day DESC LIMIT 14").all()).results;
+    days = (await env.DB.prepare("SELECT day, n FROM daily WHERE day NOT LIKE 'react:%' ORDER BY day DESC LIMIT 14").all()).results;
   }
   const due = [...RANKINGS].sort((a, b) => a.nextCheck.localeCompare(b.nextCheck));
   const row = r => `<tr class="${r.nextCheck <= today ? "late" : ""}"><td><a href="/${r.id}/">${esc(r.title)}</a></td><td>${r.cycle === "monthly" ? "매달" : "매년"}</td><td>${esc(r.nextCheck)}${r.nextCheck <= today ? " · 확인할 때 지남" : ""}</td><td>${esc(r.updated)}</td><td>${esc(r.asof)}</td></tr>`;
