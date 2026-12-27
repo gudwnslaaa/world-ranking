@@ -51,7 +51,7 @@ const MAP = {
   "happy": "smile", "life": "heart", "passport": "passport", "military": "shield", "pop": "people", "area": "map", "tour": "suitcase", "city": "city",
   "student-city": "cap", "univ": "book", "airport": "plane", "nobel": "medal",
   "bite": "paw", "fast": "bolt", "mountain": "mountain", "tower": "tower", "deadly": "bug", "river": "waves",
-  "marketcap": "chart", "car": "car", "athlete": "trophy", "painting": "image", "ytvideo": "play", "kmovie": "film", "game": "game", "quake": "quake", "island": "island",
+  "marketcap": "chart", "car": "car", "athlete": "trophy", "painting": "image", "ytvideo": "play", "kmovie": "film", "movie": "film", "game": "game", "quake": "quake", "island": "island",
   "youtube": "play", "netflix": "tv", "fifa": "ball", "beer": "mug",
 };
 export const icon = (name, cls = "ico") => `<svg class="${cls}" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || P.chart}</svg>`;

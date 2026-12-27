@@ -9,6 +9,7 @@ import { SEO, R, KR, G, WHY } from "../data.js";
 import { createHash } from "node:crypto";
 import { ogPng, iconPng } from "./og.mjs";
 import { icon, iconFor } from "./icons.mjs";
+import { loadStories } from "./stories.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -88,7 +89,7 @@ const TIERS = [
   { lo: 9, hi: 10, title: "순위 박사", line: "세상의 순위를 거의 다 알아요" },
 ];
 // ── 공통 조각 ──
-function head({ title, desc, path, og = "home", noindex = false, ld = [] }) {
+function head({ title, desc, path, og = "home", noindex = false, ld = [], article = null }) {
   const v = SITE.verify || {};
   const verify = [
     v.google ? `<meta name="google-site-verification" content="${esc(v.google)}">` : `<!-- 구글 서치콘솔 인증: config.js SITE.verify.google 에 코드를 넣으면 여기에 들어갑니다 -->`,
@@ -103,7 +104,7 @@ function head({ title, desc, path, og = "home", noindex = false, ld = [] }) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 ${noindex ? `<meta name="robots" content="noindex">` : `<link rel="canonical" href="${url(path)}">`}
-<meta property="og:type" content="website">
+<meta property="og:type" content="${article ? "article" : "website"}">${article ? `\n<meta property="article:published_time" content="${article.date}">\n<meta property="article:modified_time" content="${article.updated || article.date}">` : ""}
 <meta property="og:site_name" content="${esc(SITE.name)}">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="${url(path)}">
@@ -168,7 +169,7 @@ const rcard = (r, extra = "") => `<div class="rc" style="--gc:${GROUP_COLORS[gId
 
 const mail = `<a href="mailto:${SITE.email}">${SITE.email}</a>`;
 const footerFor = tab => `<footer>
-  <nav class="flinks" aria-label="사이트 안내"><a href="/about/">소개</a><span aria-hidden="true">·</span><a href="/privacy/">개인정보처리방침</a><span aria-hidden="true">·</span><span>문의 ${mail}</span><span aria-hidden="true">·</span><a href="/all/">전체 순위</a><span aria-hidden="true">·</span><a href="${cpath("KR")}">한국 순위 모음</a></nav>
+  <nav class="flinks" aria-label="사이트 안내"><a href="/about/">소개</a><span aria-hidden="true">·</span><a href="/privacy/">개인정보처리방침</a><span aria-hidden="true">·</span><span>문의 ${mail}</span><span aria-hidden="true">·</span><a href="/all/">전체 순위</a><span aria-hidden="true">·</span><a href="/story/">순위 이야기</a><span aria-hidden="true">·</span><a href="${cpath("KR")}">한국 순위 모음</a></nav>
   <p>순위는 각 발표 기관 자료를 바탕으로 정리했으며 기관 사정에 따라 바뀔 수 있습니다. 파란색 줄은 대한민국입니다.</p>
   <p>© 2026 ${esc(SITE.name)}</p>
 </footer>
@@ -208,7 +209,7 @@ function extras(r) {
 }
 
 // 공유 문구: 사람이면 누굴까, 나라·장소면 어디일까, 나머지는 무엇일까
-const WHO = ["rich", "korea-rich", "youtube", "athlete"], WHAT = ["ai-jobs", "bite", "fast", "deadly", "netflix", "painting", "ytvideo", "kmovie", "game"];
+const WHO = ["rich", "korea-rich", "youtube", "athlete"], WHAT = ["ai-jobs", "bite", "fast", "deadly", "netflix", "painting", "ytvideo", "movie", "kmovie", "game"];
 const shareText = r => `${r.title} 1위는 ${r.items[0][0]}! 2·3위는 ${WHO.includes(r.id) ? "누굴까" : WHAT.includes(r.id) ? "무엇일까" : "어디일까"}?`;
 
 function stage(r) {
@@ -228,6 +229,35 @@ function describe(r) {
 }
 
 const out = (p, s) => { const f = join(ROOT, p); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, s); };
+
+// ── 순위 이야기 (stories/*.mjs → /story/, /story/<글주소>/) ──
+const STORIES = await loadStories(byId);
+const ymd = d => { const [y, m, dd] = d.split("-").map(Number); return `${y}년 ${m}월 ${dd}일`; };
+const storyCard = s => `<a class="scard" href="/story/${s.slug}/"><img src="/og/story-${s.slug}.png" alt="" width="1200" height="630" loading="lazy"><b>${esc(s.title)}</b><time datetime="${s.date}">${ymd(s.date)}</time></a>`;
+const storyCards = list => `<div class="sgrid">${list.map(storyCard).join("")}</div>`;
+for (const s of STORIES) {
+  const path = `/story/${s.slug}/`, others = STORIES.filter(x => x !== s).slice(0, 3);
+  const org = { "@type": "Organization", name: SITE.name, url: url("/"), logo: { "@type": "ImageObject", url: url("/icons/icon-512.png") } };
+  out(`story/${s.slug}/index.html`, head({ title: `${s.title} | ${SITE.name}`, desc: s.desc, path, og: `story-${s.slug}`, article: s, ld: [{
+    "@context": "https://schema.org", "@type": "Article", headline: s.title, description: s.desc, image: [url(`/og/story-${s.slug}.png`)],
+    datePublished: `${s.date}T09:00:00+09:00`, dateModified: `${s.updated || s.date}T09:00:00+09:00`, inLanguage: "ko", mainEntityOfPage: url(path), author: org, publisher: org,
+    citation: s.src.map(x => x[1]), about: s.rel.map(id => ({ "@type": "Thing", name: byId[id].title, url: url(`/${id}/`) })),
+  }, { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+    { "@type": "ListItem", position: 1, name: SITE.name, item: url("/") }, { "@type": "ListItem", position: 2, name: "순위 이야기", item: url("/story/") }, { "@type": "ListItem", position: 3, name: s.title, item: url(path) }] }] }) +
+    "\n" + header(false) + "\n" + chips(null) + `\n<main>\n  <article class="stage doc tale"><p class="crumb"><a href="/story/">순위 이야기</a></p><h1 class="ttl">${esc(s.title)}</h1><p class="upd"><time datetime="${s.date}">${ymd(s.date)}</time>${s.updated && s.updated !== s.date ? ` · ${ymd(s.updated)} 고침` : ""}</p>
+<img class="hero" src="/og/story-${s.slug}.png" alt="${esc(s.og.map(([n, r]) => `${n} ${r}위`).join(", "))}" width="1200" height="630">
+${s.body.trim()}
+<h2>출처</h2><ul class="srcs">${s.src.map(([n, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join("")}</ul></article>
+  <h2 class="sec">이 글에 나온 순위</h2>\n  ${cards(s.rel.map(id => byId[id]))}
+  ${others.length ? `<h2 class="sec">다른 이야기</h2>\n  ${storyCards(others)}` : ""}\n  <p class="allr"><a href="/story/">순위 이야기 모두 보기 →</a></p>\n</main>\n` + footer);
+  out(`og/story-${s.slug}.png`, ogPng({ kicker: "순위 이야기", title: s.title, spots: s.og.map(([name, rank, lv, kr]) => ({ name, rank, lv, kr: !!kr })) }));
+}
+{
+  const desc = "순위 숫자 뒤에 숨은 이유를 쉽게 풀어 쓴 글 모음이에요. 여권, 행복, 대학 순위처럼 궁금했던 이야기를 출처와 함께 읽어 보세요.";
+  out("story/index.html", head({ title: `순위 이야기 | ${SITE.name}`, desc, path: "/story/", ld: [{ "@context": "https://schema.org", "@type": "CollectionPage", name: "순위 이야기", description: desc, url: url("/story/"), inLanguage: "ko",
+    mainEntity: { "@type": "ItemList", itemListElement: STORIES.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: s.title, url: url(`/story/${s.slug}/`) })) } }] }) + "\n" + header(false) + "\n" + chips(null) +
+    `\n<main>\n  <section class="stage"><h1 class="ttl">순위 이야기</h1><p class="q">순위 숫자 뒤에 숨은 이유를 쉽게 풀어 봤어요.</p>${storyCards(STORIES)}</section>\n</main>\n` + footer);
+}
 
 // ── 순위별 페이지 ──
 for (const r of R) {
@@ -252,9 +282,10 @@ for (const r of R) {
     "@context": "https://schema.org", "@type": "FAQPage",
     mainEntity: r.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: strip(a) } })),
   });
+  const told = STORIES.filter(s => s.rel.includes(r.id)).slice(0, 3);
   const pn = `<nav class="pn" aria-label="이전·다음 순위"><a class="prev" href="/${prev.id}/">← 이전 순위<b>${esc(prev.title)}</b></a><a class="next" href="/${next.id}/">다음 순위 →<b>${esc(next.title)}</b></a></nav>`;
   out(`${r.id}/index.html`, head({ title, desc: describe(r), path, og: r.id, ld }) + "\n" + header(false) + "\n" + chips(r.id) +
-    `\n<main id="rank" data-id="${r.id}" data-prev="${prev.id}" data-next="${next.id}">\n  ${stage(r)}\n  ${pn}\n  <p class="swipehint">옆으로 밀어도 넘어가요</p>\n  <h2 class="sec">${esc(gName)} 다른 순위</h2>\n  ${cards(recs)}\n  <h2 class="sec">다른 순위의 1위는?</h2>\n  ${cards(others)}\n  <p class="allr"><a href="/all/">전체 순위 보기 →</a></p>\n</main>\n` + footer);
+    `\n<main id="rank" data-id="${r.id}" data-prev="${prev.id}" data-next="${next.id}">\n  ${stage(r)}\n  ${pn}\n  <p class="swipehint">옆으로 밀어도 넘어가요</p>\n${told.length ? `  <h2 class="sec">이 순위에 얽힌 이야기</h2>\n  ${storyCards(told)}\n` : ""}  <h2 class="sec">${esc(gName)} 다른 순위</h2>\n  ${cards(recs)}\n  <h2 class="sec">다른 순위의 1위는?</h2>\n  ${cards(others)}\n  <p class="allr"><a href="/all/">전체 순위 보기 →</a></p>\n</main>\n` + footer);
 }
 
 // ── 나라별 페이지 (3개 이상 순위에 든 나라) ──
@@ -332,11 +363,12 @@ const topSec = `<section id="top5" aria-labelledby="th" hidden><h2 class="sec" i
 
 // 6) 묶음별 가로 넘김 줄
 const groupSecs = G.map(([g, ids], gi) => `<section class="grow" style="--gc:${GROUP_COLORS[gi % GROUP_COLORS.length]}" aria-labelledby="g${gi}"><div class="ghead"><h2 class="sec" id="g${gi}"><i aria-hidden="true"></i>${esc(g)}</h2><a href="/all/?g=${gi}">모두 보기 <span class="sr">(${esc(g)})</span>→</a></div><div class="rail">${ids.map(id => rcard(byId[id])).join("")}</div></section>`).join("\n  ");
+const storySec = `<section aria-labelledby="sth"><div class="ghead"><h2 class="sec" id="sth">순위 이야기</h2><a href="/story/">모두 보기 <span class="sr">(순위 이야기)</span>→</a></div>${storyCards(STORIES.slice(0, 3))}</section>`;
 const homeTitle = `${SITE.name} | 세계 부자·행복한 나라·여권 파워 등 순위 ${R.length}가지 (${SITE.updated})`;
 const homeDesc = `세계 부자, 행복한 나라, 여권 파워, 군사력, 살기 좋은 도시, 유튜브 구독자까지 궁금했던 순위 ${R.length}가지를 시상대로 한눈에. ${SITE.updated} 기준 최신 발표 자료와 출처를 함께 정리했습니다.`;
 out("index.html", head({
   title: homeTitle, desc: homeDesc, path: "/", ld: [{ "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, url: url("/"), inLanguage: "ko" }],
-}) + "\n" + header(true) + "\n" + chips(null) + `\n<main>\n  ${today}\n  ${krband}\n  ${duelSec}\n  ${seenSec}\n  ${topSec}\n  ${groupSecs}\n  ${freshSec}\n  ${fact}\n</main>\n` + footerFor("home"));
+}) + "\n" + header(true) + "\n" + chips(null) + `\n<main>\n  ${today}\n  ${krband}\n  ${duelSec}\n  ${storySec}\n  ${seenSec}\n  ${topSec}\n  ${groupSecs}\n  ${freshSec}\n  ${fact}\n</main>\n` + footerFor("home"));
 
 // ── 둘러보기 /all/ ──
 const chip = (k, v, name, on, dot = "") => `<button type="button" data-${k}="${v}" aria-pressed="${on}">${dot ? `<i style="background:${dot}" aria-hidden="true"></i>` : ""}${esc(name)}</button>`;
@@ -467,6 +499,8 @@ ${ORDER.map(id => `  <url><loc>${url(`/${id}/`)}</loc><lastmod>${isoDate(byId[id
 ${COUNTRIES.map(c => `  <url><loc>${url(cpath(c))}</loc><lastmod>${newest}</lastmod><priority>0.6</priority></url>`).join("\n")}
   <url><loc>${url("/all/")}</loc><lastmod>${newest}</lastmod><priority>0.7</priority></url>
   <url><loc>${url("/play/")}</loc><lastmod>${PAGES_DATE}</lastmod><priority>0.6</priority></url>
+  <url><loc>${url("/story/")}</loc><lastmod>${STORIES.map(s => s.updated || s.date).sort().at(-1)}</lastmod><priority>0.7</priority></url>
+${STORIES.map(s => `  <url><loc>${url(`/story/${s.slug}/`)}</loc><lastmod>${s.updated || s.date}</lastmod><priority>0.7</priority></url>`).join("\n")}
   <url><loc>${url("/about/")}</loc><lastmod>${PAGES_DATE}</lastmod><priority>0.4</priority></url>
   <url><loc>${url("/privacy/")}</loc><lastmod>${PAGES_DATE}</lastmod><priority>0.3</priority></url>
 </urlset>
@@ -488,4 +522,4 @@ out("sw.js", readFileSync(join(ROOT, "tools/sw.js"), "utf8").replace("__VER__", 
 // ── 관리 페이지(/admin/)용 순위 목록 — Worker 가 읽음 (공개 파일 아님) ──
 out("worker/rankings.json", JSON.stringify(ORDER.map(id => { const r = byId[id]; return { id, title: r.title, cycle: r.cycle, nextCheck: r.nextCheck, updated: isoDate(r.updated), asof: r.asof }; }), null, 1) + "\n");
 
-console.log(`만듦: index.html(오늘의 순위 ${byId[todayId].tab}), 순위 페이지 ${R.length}개, 나라별 페이지 ${COUNTRIES.length}개(${COUNTRIES.join(" ")}), quiz/ 4개, all/, play/, saved/, offline/, data.json, manifest.json, sw.js, about/, privacy/, 404.html, 썸네일 ${R.length + COUNTRIES.length + 5}장, sitemap.xml, robots.txt, worker/rankings.json · 알고 계셨어요 문장 ${facts.length}개`);
+console.log(`만듦: 순위 이야기 ${STORIES.length}편(${STORIES.map(s => `${s.slug} ${s.len}자`).join(", ")}), index.html(오늘의 순위 ${byId[todayId].tab}), 순위 페이지 ${R.length}개, 나라별 페이지 ${COUNTRIES.length}개(${COUNTRIES.join(" ")}), quiz/ 4개, all/, play/, saved/, offline/, data.json, manifest.json, sw.js, about/, privacy/, 404.html, 썸네일 ${R.length + COUNTRIES.length + 5}장, sitemap.xml, robots.txt, worker/rankings.json · 알고 계셨어요 문장 ${facts.length}개`);

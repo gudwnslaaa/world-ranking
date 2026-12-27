@@ -296,6 +296,14 @@
   "asof": "2026년 12월 27일 조회"
  },
  {
+  "id": "movie",
+  "title": "우리나라에서 관객이 가장 많이 든 영화",
+  "cycle": "yearly",
+  "nextCheck": "2027-03-02",
+  "updated": "2026-12-27",
+  "asof": "2026년 12월 27일 조회"
+ },
+ {
   "id": "kmovie",
   "title": "관객이 가장 많이 본 한국 영화",
   "cycle": "yearly",

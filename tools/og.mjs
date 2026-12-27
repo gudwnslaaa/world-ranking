@@ -16,7 +16,7 @@ export function ogPng({ kicker, title, spots }) {
   title = fix(title);
   const ts = fit(title, 72, 1020);
   const base = 548, W = 250, G = 14, cx = 600;
-  const lv = s => { const n = s ? Number(s.rank) : 3; return n === 1 ? { h: 196, fill: C.gold } : n === 2 ? { h: 140, fill: C.silver } : { h: 104, fill: C.bronze }; };
+  const lv = s => { const n = s ? s.lv || Number(s.rank) : 3; return n === 1 ? { h: 196, fill: C.gold } : n === 2 ? { h: 140, fill: C.silver } : { h: 104, fill: C.bronze }; };
   const lay = [ // 화면 배치: 2위 | 1위 | 3위 (공동 등수는 같은 높이·색)
     { s: spots[1], x: cx - W / 2 - G - W, ...lv(spots[1]) },
     { s: spots[0], x: cx - W / 2, ...lv(spots[0]) },

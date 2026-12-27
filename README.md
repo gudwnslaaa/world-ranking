@@ -7,6 +7,7 @@
 
 ## 구조
 - `/about/`(소개), `/privacy/`(개인정보처리방침) — `tools/build.mjs` 의 `docPage` 부분에서 문구 수정
+- `stories/` — 순위 이야기 글 (쓰는 법은 `stories/README.md`, 이미 쓴 주제는 `stories/TOPICS.md`)
 - `tools/icons.mjs` — 선 아이콘 (새 순위를 넣으면 `MAP` 에 id → 아이콘 추가)
 - `config.js` — **사이트 설정 한 곳**: 주소, 문의 메일, 구글·네이버 인증 코드, Cloudflare Web Analytics 토큰
 - `data.js` — **순위 데이터** (숫자·문구, 퀴즈 질문 `quiz`, 사이트 확인 날짜 `updated`, 자료 기준 `asof`(예: "2026년 4월 발표", 페이지 제목 괄호에도 쓰임), 추가된 날 `added`(첫 화면 "새로 들어온 순위"), "왜 N위일까?" 설명 `WHY`, 페이지 제목 `SEO`)
