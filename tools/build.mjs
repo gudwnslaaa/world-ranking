@@ -208,7 +208,7 @@ function extras(r) {
 }
 
 // 공유 문구: 사람이면 누굴까, 나라·장소면 어디일까, 나머지는 무엇일까
-const WHO = ["rich", "korea-rich", "youtube"], WHAT = ["ai-jobs", "bite", "fast", "deadly", "netflix"];
+const WHO = ["rich", "korea-rich", "youtube", "athlete"], WHAT = ["ai-jobs", "bite", "fast", "deadly", "netflix", "painting", "ytvideo", "kmovie", "game"];
 const shareText = r => `${r.title} 1위는 ${r.items[0][0]}! 2·3위는 ${WHO.includes(r.id) ? "누굴까" : WHAT.includes(r.id) ? "무엇일까" : "어디일까"}?`;
 
 function stage(r) {

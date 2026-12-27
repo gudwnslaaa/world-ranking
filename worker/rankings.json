@@ -64,6 +64,30 @@
   "asof": "2026년 4월 발표"
  },
  {
+  "id": "marketcap",
+  "title": "세계에서 가장 비싼 회사",
+  "cycle": "monthly",
+  "nextCheck": "2027-01-27",
+  "updated": "2026-12-27",
+  "asof": "2026년 12월 27일 집계"
+ },
+ {
+  "id": "car",
+  "title": "자동차를 가장 많이 판 회사",
+  "cycle": "yearly",
+  "nextCheck": "2027-02-10",
+  "updated": "2026-12-27",
+  "asof": "2026년 2월 확인"
+ },
+ {
+  "id": "athlete",
+  "title": "돈을 가장 많이 번 운동선수",
+  "cycle": "yearly",
+  "nextCheck": "2027-05-25",
+  "updated": "2026-12-27",
+  "asof": "2026년 5월 발표"
+ },
+ {
   "id": "happy",
   "title": "행복지수 높은 나라",
   "cycle": "yearly",
@@ -208,6 +232,22 @@
   "asof": "2026년 12월 확인"
  },
  {
+  "id": "quake",
+  "title": "기록된 가장 강한 지진",
+  "cycle": "yearly",
+  "nextCheck": "2027-12-27",
+  "updated": "2026-12-27",
+  "asof": "2026년 12월 확인"
+ },
+ {
+  "id": "island",
+  "title": "세계에서 가장 큰 섬",
+  "cycle": "yearly",
+  "nextCheck": "2027-12-27",
+  "updated": "2026-12-27",
+  "asof": "2026년 12월 확인"
+ },
+ {
   "id": "youtube",
   "title": "구독자 가장 많은 유튜브 채널",
   "cycle": "monthly",
@@ -227,16 +267,48 @@
   "id": "fifa",
   "title": "축구 국가대표 FIFA 랭킹",
   "cycle": "monthly",
-  "nextCheck": "2026-12-17",
-  "updated": "2026-12-03",
+  "nextCheck": "2027-02-01",
+  "updated": "2026-12-27",
   "asof": "2026년 11월 발표"
  },
  {
   "id": "beer",
   "title": "맥주를 가장 많이 마시는 나라",
   "cycle": "yearly",
-  "nextCheck": "2026-12-25",
+  "nextCheck": "2027-01-04",
   "updated": "2026-12-04",
   "asof": "2025년 12월 발표"
+ },
+ {
+  "id": "painting",
+  "title": "세계에서 가장 비싸게 팔린 그림",
+  "cycle": "yearly",
+  "nextCheck": "2027-05-25",
+  "updated": "2026-12-27",
+  "asof": "2026년 12월 확인"
+ },
+ {
+  "id": "ytvideo",
+  "title": "유튜브에서 가장 많이 본 영상",
+  "cycle": "monthly",
+  "nextCheck": "2027-01-27",
+  "updated": "2026-12-27",
+  "asof": "2026년 12월 27일 조회"
+ },
+ {
+  "id": "kmovie",
+  "title": "관객이 가장 많이 본 한국 영화",
+  "cycle": "yearly",
+  "nextCheck": "2027-03-02",
+  "updated": "2026-12-27",
+  "asof": "2026년 12월 27일 조회"
+ },
+ {
+  "id": "game",
+  "title": "세계에서 가장 많이 팔린 게임",
+  "cycle": "yearly",
+  "nextCheck": "2027-02-15",
+  "updated": "2026-12-27",
+  "asof": "2026년 11월 확인"
  }
 ]

@@ -1,5 +1,5 @@
 // 서비스 워커: 한 번 본 페이지·글꼴·데이터를 보관해 인터넷이 끊겨도 열리게 함 (빌드가 만든 파일, 원본은 tools/sw.js)
-// 버전 e36bb24ae1
+// 버전 1cd8f0f0c5
 const C = "wr-v1";
 const SHELL = ["/", "/all/", "/play/", "/saved/", "/offline/", "/site.css", "/app.js", "/games.js", "/card.js", "/data.json", "/favicon.svg", "/manifest.json", "/icons/icon-192.png"];
 const FONT = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;

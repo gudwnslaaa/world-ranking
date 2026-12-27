@@ -26,7 +26,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--kr);outline-offset:
 .stage .q{color:var(--mute);margin:6px 0 0;font-size:15px}
 .podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:clamp(6px,1.4vw,14px);margin:26px auto 0;max-width:720px}
 .spot{display:flex;flex-direction:column;align-items:center;text-align:center}
-.who{padding:0 4px 10px}
+.who{max-width:100%;padding:0 4px 10px}
 .who b{display:block;font-size:clamp(15px,2.2vw,20px);line-height:1.25;word-break:keep-all}
 .who span{display:block;color:var(--mute);font-size:13px;margin-top:2px;white-space:nowrap}
 .who .v{color:var(--ink);font-weight:700;font-size:clamp(14px,1.8vw,16px)}
@@ -398,3 +398,6 @@ header{display:block;position:relative;z-index:6;padding:24px 0 6px}
   .act{padding:0 12px}
 }
 @media print{.tabbar,.install{display:none}}
+/* 좁은 시상대: 긴 금액은 두 줄로, 3위 '공동' 글자가 받침에 닿지 않게 */
+.who span.v{white-space:normal;word-break:keep-all}
+@media(max-width:600px){.p3 .block{padding-top:8px}.p3 .block small{margin-top:3px}}

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/</loc><lastmod>2026-12-04</lastmod><priority>1.0</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/</loc><lastmod>2026-12-27</lastmod><priority>1.0</priority></url>
   <url><loc>https://world-ranking.gudwnslaaa.workers.dev/rich/</loc><lastmod>2026-12-03</lastmod><priority>0.8</priority></url>
   <url><loc>https://world-ranking.gudwnslaaa.workers.dev/ai-jobs/</loc><lastmod>2026-12-03</lastmod><priority>0.8</priority></url>
   <url><loc>https://world-ranking.gudwnslaaa.workers.dev/phone/</loc><lastmod>2026-12-03</lastmod><priority>0.8</priority></url>
@@ -9,6 +9,9 @@
   <url><loc>https://world-ranking.gudwnslaaa.workers.dev/salary/</loc><lastmod>2026-12-04</lastmod><priority>0.8</priority></url>
   <url><loc>https://world-ranking.gudwnslaaa.workers.dev/gdp/</loc><lastmod>2026-12-04</lastmod><priority>0.8</priority></url>
   <url><loc>https://world-ranking.gudwnslaaa.workers.dev/chicken/</loc><lastmod>2026-12-04</lastmod><priority>0.8</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/marketcap/</loc><lastmod>2026-12-27</lastmod><priority>0.8</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/car/</loc><lastmod>2026-12-27</lastmod><priority>0.8</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/athlete/</loc><lastmod>2026-12-27</lastmod><priority>0.8</priority></url>
   <url><loc>https://world-ranking.gudwnslaaa.workers.dev/happy/</loc><lastmod>2026-12-03</lastmod><priority>0.8</priority></url>
   <url><loc>https://world-ranking.gudwnslaaa.workers.dev/life/</loc><lastmod>2026-12-03</lastmod><priority>0.8</priority></url>
   <url><loc>https://world-ranking.gudwnslaaa.workers.dev/passport/</loc><lastmod>2026-12-03</lastmod><priority>0.8</priority></url>
@@ -27,28 +30,40 @@
   <url><loc>https://world-ranking.gudwnslaaa.workers.dev/tower/</loc><lastmod>2026-12-03</lastmod><priority>0.8</priority></url>
   <url><loc>https://world-ranking.gudwnslaaa.workers.dev/deadly/</loc><lastmod>2026-12-04</lastmod><priority>0.8</priority></url>
   <url><loc>https://world-ranking.gudwnslaaa.workers.dev/river/</loc><lastmod>2026-12-04</lastmod><priority>0.8</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/quake/</loc><lastmod>2026-12-27</lastmod><priority>0.8</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/island/</loc><lastmod>2026-12-27</lastmod><priority>0.8</priority></url>
   <url><loc>https://world-ranking.gudwnslaaa.workers.dev/youtube/</loc><lastmod>2026-12-03</lastmod><priority>0.8</priority></url>
   <url><loc>https://world-ranking.gudwnslaaa.workers.dev/netflix/</loc><lastmod>2026-12-03</lastmod><priority>0.8</priority></url>
-  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/fifa/</loc><lastmod>2026-12-03</lastmod><priority>0.8</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/fifa/</loc><lastmod>2026-12-27</lastmod><priority>0.8</priority></url>
   <url><loc>https://world-ranking.gudwnslaaa.workers.dev/beer/</loc><lastmod>2026-12-04</lastmod><priority>0.8</priority></url>
-  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/us/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
-  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/kr/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
-  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/jp/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
-  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/cn/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
-  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/gb/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
-  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/in/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
-  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/fr/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
-  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/ch/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
-  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/br/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
-  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/de/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
-  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/ru/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
-  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/se/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
-  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/es/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
-  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/sg/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
-  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/ae/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
-  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/at/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
-  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/au/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
-  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/all/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/painting/</loc><lastmod>2026-12-27</lastmod><priority>0.8</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/ytvideo/</loc><lastmod>2026-12-27</lastmod><priority>0.8</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/kmovie/</loc><lastmod>2026-12-27</lastmod><priority>0.8</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/game/</loc><lastmod>2026-12-27</lastmod><priority>0.8</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/us/</loc><lastmod>2026-12-27</lastmod><priority>0.6</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/jp/</loc><lastmod>2026-12-27</lastmod><priority>0.6</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/kr/</loc><lastmod>2026-12-27</lastmod><priority>0.6</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/gb/</loc><lastmod>2026-12-27</lastmod><priority>0.6</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/cn/</loc><lastmod>2026-12-27</lastmod><priority>0.6</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/fr/</loc><lastmod>2026-12-27</lastmod><priority>0.6</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/in/</loc><lastmod>2026-12-27</lastmod><priority>0.6</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/ch/</loc><lastmod>2026-12-27</lastmod><priority>0.6</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/nl/</loc><lastmod>2026-12-27</lastmod><priority>0.6</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/de/</loc><lastmod>2026-12-27</lastmod><priority>0.6</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/ru/</loc><lastmod>2026-12-27</lastmod><priority>0.6</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/br/</loc><lastmod>2026-12-27</lastmod><priority>0.6</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/se/</loc><lastmod>2026-12-27</lastmod><priority>0.6</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/es/</loc><lastmod>2026-12-27</lastmod><priority>0.6</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/at/</loc><lastmod>2026-12-27</lastmod><priority>0.6</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/dk/</loc><lastmod>2026-12-27</lastmod><priority>0.6</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/sg/</loc><lastmod>2026-12-27</lastmod><priority>0.6</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/ae/</loc><lastmod>2026-12-27</lastmod><priority>0.6</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/ar/</loc><lastmod>2026-12-27</lastmod><priority>0.6</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/it/</loc><lastmod>2026-12-27</lastmod><priority>0.6</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/id/</loc><lastmod>2026-12-27</lastmod><priority>0.6</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/ca/</loc><lastmod>2026-12-27</lastmod><priority>0.6</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/country/au/</loc><lastmod>2026-12-27</lastmod><priority>0.6</priority></url>
+  <url><loc>https://world-ranking.gudwnslaaa.workers.dev/all/</loc><lastmod>2026-12-27</lastmod><priority>0.7</priority></url>
   <url><loc>https://world-ranking.gudwnslaaa.workers.dev/play/</loc><lastmod>2026-12-27</lastmod><priority>0.6</priority></url>
   <url><loc>https://world-ranking.gudwnslaaa.workers.dev/about/</loc><lastmod>2026-12-27</lastmod><priority>0.4</priority></url>
   <url><loc>https://world-ranking.gudwnslaaa.workers.dev/privacy/</loc><lastmod>2026-12-27</lastmod><priority>0.3</priority></url>

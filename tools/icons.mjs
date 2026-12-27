@@ -1,5 +1,10 @@
 // 퀴즈 카드용 단순 선 아이콘 (24×24, 선 굵기 1.8, 색은 currentColor). 이모지 대신 사용
 const P = {
+  car: '<path d="M4 16v-4l2-5.500h12l2 5.500v4M3 12h18M4 16h16v2.500h-3V16M7 16v2.500H4V16"/><path d="M7 14h.01M17 14h.01"/>',
+  trophy: '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H4c0 3 1 4.500 3.300 5M17 5.500h3c0 3-1 4.500-3.300 5M12 14v4M8 20.500h8M9.500 20.500c0-1.500 1-2.500 2.500-2.500s2.500 1 2.500 2.500"/>',
+  film: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7.500 5v14M16.500 5v14M3 9.700h4.500M3 14.300h4.500M16.500 9.700H21M16.500 14.300H21"/>',
+  quake: '<path d="M2 12h4l2-5 3 11 3-14 2.500 10 1.500-2h4"/>',
+  island: '<path d="M3 19c3-3.500 6-5 9-5s6 1.500 9 5zM12 14c0-3 .5-5 1.500-7M13.500 7c-2-2-4.500-2-6 0M13.500 7c0-2.500 2-4 4.500-3.500M13.500 7c2-.8 4.500 0 5 2.500"/>',
   home: '<path d="M3.5 11L12 4l8.5 7M6 9.5V20h12V9.5M10 20v-5.5h4V20"/>',
   grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
   game: '<path d="M7.5 7h9a5 5 0 0 1 5 5.2l-.3 3.6a2.6 2.6 0 0 1-4.6 1.4L15 15.500H9l-1.600 1.700a2.600 2.600 0 0 1-4.600-1.400l-.3-3.600A5 5 0 0 1 7.500 7z"/><path d="M8 9.800v3.400M6.300 11.500h3.400M15.500 10.500h.01M17.500 12.500h.01"/>',
@@ -46,6 +51,7 @@ const MAP = {
   "happy": "smile", "life": "heart", "passport": "passport", "military": "shield", "pop": "people", "area": "map", "tour": "suitcase", "city": "city",
   "student-city": "cap", "univ": "book", "airport": "plane", "nobel": "medal",
   "bite": "paw", "fast": "bolt", "mountain": "mountain", "tower": "tower", "deadly": "bug", "river": "waves",
+  "marketcap": "chart", "car": "car", "athlete": "trophy", "painting": "image", "ytvideo": "play", "kmovie": "film", "game": "game", "quake": "quake", "island": "island",
   "youtube": "play", "netflix": "tv", "fifa": "ball", "beer": "mug",
 };
 export const icon = (name, cls = "ico") => `<svg class="${cls}" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || P.chart}</svg>`;
